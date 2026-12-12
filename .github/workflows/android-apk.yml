@@ -25,33 +25,39 @@ jobs:
           node --test tests/*.test.mjs
           node scripts/project-checks.mjs
 
-      - name: Load and validate permanent signing bundle
+      - name: Load and validate original PKCS12 signing key
         shell: bash
         env:
           XUANHUA_SIGNING_BUNDLE: ${{ secrets.XUANHUA_SIGNING_BUNDLE }}
+          XUANHUA_KEYSTORE_PASSWORD: ${{ secrets.XUANHUA_KEYSTORE_PASSWORD }}
+          XUANHUA_KEY_ALIAS: ${{ secrets.XUANHUA_KEY_ALIAS }}
+          XUANHUA_KEY_PASSWORD: ${{ secrets.XUANHUA_KEY_PASSWORD }}
         run: |
-          if [ -z "$XUANHUA_SIGNING_BUNDLE" ]; then
-            echo "::error::Missing repository secret XUANHUA_SIGNING_BUNDLE. Add the single signing bundle in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
+          set -euo pipefail
           SIGN_DIR="$RUNNER_TEMP/xuanhua-signing"
           mkdir -p "$SIGN_DIR"
-          printf '%s' "$XUANHUA_SIGNING_BUNDLE" | base64 --decode > "$RUNNER_TEMP/xuanhua-signing-bundle.zip"
-          unzip -oq "$RUNNER_TEMP/xuanhua-signing-bundle.zip" -d "$SIGN_DIR"
-          if [ ! -s "$SIGN_DIR/xuanhua-upload-key.jks" ] || [ ! -s "$SIGN_DIR/signing.env" ]; then
-            echo "::error::Signing bundle is incomplete."
+          # The original signing file is Base64 of a DER-encoded PKCS12 keystore.
+          # It is not a ZIP archive or a JKS file. Keep all signing material in Actions secrets.
+          if [ -z "$XUANHUA_SIGNING_BUNDLE" ]; then
+            echo "::error::Missing Actions secret XUANHUA_SIGNING_BUNDLE."
             exit 1
           fi
-          set -a
-          source "$SIGN_DIR/signing.env"
-          set +a
-          keytool -list -keystore "$SIGN_DIR/xuanhua-upload-key.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
-          echo "::add-mask::$KEYSTORE_PASSWORD"
-          echo "::add-mask::$KEY_PASSWORD"
-          echo "XUANHUA_KEYSTORE_FILE=$SIGN_DIR/xuanhua-upload-key.jks" >> "$GITHUB_ENV"
-          echo "XUANHUA_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "XUANHUA_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "XUANHUA_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          printf '%s' "$XUANHUA_SIGNING_BUNDLE" | tr -d '\\r\\n ' | base64 --decode > "$SIGN_DIR/xuanhua-upload-key.p12"
+          if [ ! -s "$SIGN_DIR/xuanhua-upload-key.p12" ]; then
+            echo "::error::Decoded PKCS12 keystore is empty."
+            exit 1
+          fi
+          if [ -z "$XUANHUA_KEYSTORE_PASSWORD" ] || [ -z "$XUANHUA_KEY_ALIAS" ] || [ -z "$XUANHUA_KEY_PASSWORD" ]; then
+            echo "::error::Missing one or more signing credentials. Configure XUANHUA_KEYSTORE_PASSWORD, XUANHUA_KEY_ALIAS, and XUANHUA_KEY_PASSWORD in Actions secrets. Do not paste credentials into source files or chat."
+            exit 1
+          fi
+          echo "::add-mask::$XUANHUA_KEYSTORE_PASSWORD"
+          echo "::add-mask::$XUANHUA_KEY_PASSWORD"
+          keytool -list -storetype PKCS12 -keystore "$SIGN_DIR/xuanhua-upload-key.p12" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS" >/dev/null
+          echo "XUANHUA_KEYSTORE_FILE=$SIGN_DIR/xuanhua-upload-key.p12" >> "$GITHUB_ENV"
+          echo "XUANHUA_KEYSTORE_PASSWORD=$XUANHUA_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "XUANHUA_KEY_ALIAS=$XUANHUA_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "XUANHUA_KEY_PASSWORD=$XUANHUA_KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Download and verify offline Simplified Chinese font
         shell: bash
