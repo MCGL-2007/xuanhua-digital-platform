@@ -53,30 +53,30 @@ jobs:
           fi
           echo "::add-mask::$XUANHUA_KEYSTORE_PASSWORD"
           echo "::add-mask::$XUANHUA_KEY_PASSWORD"
-          # PKCS12 requires the private-key password to match the store password.
-if [ "$XUANHUA_KEYSTORE_PASSWORD" != "$XUANHUA_KEY_PASSWORD" ]; then
-  echo "::error::The PKCS12 store password and key password do not match. Use the same original password for both secrets."
-  exit 1
-fi
+                    # PKCS12 requires the private-key password to match the store password.
+          if [ "$XUANHUA_KEYSTORE_PASSWORD" != "$XUANHUA_KEY_PASSWORD" ]; then
+            echo "::error::The PKCS12 store password and key password do not match. Use the same original password for both secrets."
+            exit 1
+          fi
 
-# Validate the keystore first, then verify the expected private-key alias.
-if ! keytool -list -storetype PKCS12 -keystore "$SIGN_DIR/xuanhua-upload-key.p12" -storepass "$XUANHUA_KEYSTORE_PASSWORD" > "$SIGN_DIR/keystore-list.txt" 2> "$SIGN_DIR/keystore-error.txt"; then
-  if grep -Eqi 'password was incorrect|keystore was tampered|failed to decrypt' "$SIGN_DIR/keystore-error.txt"; then
-    echo "::error::The signing bundle decoded, but the original PKCS12 keystore password was rejected. Check XUANHUA_KEYSTORE_PASSWORD against the original credentials file."
-  else
-    echo "::error::The signing bundle decoded, but Java could not read it as a PKCS12 keystore. The original file may have been pasted incompletely or is not the expected keystore."
-  fi
-  exit 1
-fi
-if ! grep -Fq "$XUANHUA_KEY_ALIAS" "$SIGN_DIR/keystore-list.txt"; then
-  echo "::error::The PKCS12 keystore opened, but the configured key alias was not found. Check XUANHUA_KEY_ALIAS against the original credentials file."
-  exit 1
-fi
-if ! keytool -list -v -storetype PKCS12 -keystore "$SIGN_DIR/xuanhua-upload-key.p12" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS" 2>/dev/null | grep -q 'PrivateKeyEntry'; then
-  echo "::error::The configured alias exists, but it does not contain a private signing key."
-  exit 1
-fi
-          echo "XUANHUA_KEYSTORE_FILE=$SIGN_DIR/xuanhua-upload-key.p12" >> "$GITHUB_ENV"
+          # Validate the keystore first, then verify the expected private-key alias.
+          if ! keytool -list -storetype PKCS12 -keystore "$SIGN_DIR/xuanhua-upload-key.p12" -storepass "$XUANHUA_KEYSTORE_PASSWORD" > "$SIGN_DIR/keystore-list.txt" 2> "$SIGN_DIR/keystore-error.txt"; then
+            if grep -Eqi 'password was incorrect|keystore was tampered|failed to decrypt' "$SIGN_DIR/keystore-error.txt"; then
+              echo "::error::The signing bundle decoded, but the original PKCS12 keystore password was rejected. Check XUANHUA_KEYSTORE_PASSWORD against the original credentials file."
+            else
+              echo "::error::The signing bundle decoded, but Java could not read it as a PKCS12 keystore. The original file may have been pasted incompletely or is not the expected keystore."
+            fi
+            exit 1
+          fi
+          if ! grep -Fq "$XUANHUA_KEY_ALIAS" "$SIGN_DIR/keystore-list.txt"; then
+            echo "::error::The PKCS12 keystore opened, but the configured key alias was not found. Check XUANHUA_KEY_ALIAS against the original credentials file."
+            exit 1
+          fi
+          if ! keytool -list -v -storetype PKCS12 -keystore "$SIGN_DIR/xuanhua-upload-key.p12" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS" 2>/dev/null | grep -q 'PrivateKeyEntry'; then
+            echo "::error::The configured alias exists, but it does not contain a private signing key."
+            exit 1
+          fi
+                    echo "XUANHUA_KEYSTORE_FILE=$SIGN_DIR/xuanhua-upload-key.p12" >> "$GITHUB_ENV"
           echo "XUANHUA_KEYSTORE_PASSWORD=$XUANHUA_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "XUANHUA_KEY_ALIAS=$XUANHUA_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "XUANHUA_KEY_PASSWORD=$XUANHUA_KEY_PASSWORD" >> "$GITHUB_ENV"
