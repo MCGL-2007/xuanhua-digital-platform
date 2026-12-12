@@ -1,6 +1,8 @@
 name: Build Android APK
 
 on:
+  push:
+    branches: [ "main", "ios-capacitor-foundation" ]
   workflow_dispatch:
 
 permissions:
