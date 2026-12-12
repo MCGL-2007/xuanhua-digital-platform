@@ -77,6 +77,8 @@ jobs:
             od -An -tx1 -N4 "$SIGN_DIR/xuanhua-upload-key.jks"
             echo "Java keytool stderr (no credential values):"
             sed -E 's/(password|storepass)[^ ]*/\\1 [redacted]/Ig' "$SIGN_DIR/keystore-error.txt"
+            echo "Java keytool stdout (first 30 lines; no credential values):"
+            sed -n '1,30p' "$SIGN_DIR/keystore-list.txt"
             echo "Java keytool executable: $KEYTOOL"
             "$JAVA_HOME/bin/java" -version
             if grep -Eqi 'password was incorrect|keystore was tampered|failed to decrypt' "$SIGN_DIR/keystore-error.txt"; then
