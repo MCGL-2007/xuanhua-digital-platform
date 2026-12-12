@@ -6,7 +6,7 @@ Android 原生应用，采用 Java + WebView，连接玄华 Supabase 云端服�
 - 国家完整名称：苏维埃属社会主义联邦共和国联盟·玄华社会主义人民联邦共和国
 - 应用名称：玄华数字政务平台
 - applicationId：`org.xuanhua.digital`
-- 版本：由 GitHub Actions 动态生成，格式为 `1.48.<构建编号>`
+- 版本：由 GitHub Actions 动态生成，格式为 `1.49.<构建编号>`
 - versionCode：由 CI 动态生成，公式为 `100000 + 构建编号`
 - 版本生成规则：构建编号为 `GITHUB_RUN_NUMBER × 1000 + GITHUB_RUN_ATTEMPT`，每次 Actions 构建均生成唯一版本号与递增 versionCode。
 - 最近一次已验证的程序构建（代码提交 `8cf09abd`）：1.48.407001 / versionCode 507001；之后的 README 文档提交不改变 APK 程序代码。
