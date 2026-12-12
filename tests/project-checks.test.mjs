@@ -761,7 +761,7 @@ test('citizen application success is not misreported when audit logging fails', 
 test('citizen registry, applications, wallet balance and ledger load independently', () => {
   const source = readFileSync('app/src/main/assets/js/citizen.js', 'utf8');
   const start = source.indexOf('async function loadCitizenServices()');
-  const end = source.indexOf('async function submitCitizenApplication()', start);
+  const end = source.indexOf('async function loadOfficialAccountApplication', start);
   const loader = source.slice(start, end);
   assert.ok(loader.includes('Promise.allSettled(['));
   assert.ok(loader.includes("registryResult.status==='rejected'"));
@@ -817,7 +817,7 @@ test('README documents the same dynamic APK version scheme as Gradle and CI', ()
   const readme = readFileSync('README.md', 'utf8');
   const gradle = readFileSync('app/build.gradle', 'utf8');
   const workflow = readFileSync('.github/workflows/android-apk.yml', 'utf8');
-  assert.ok(readme.includes('1.48.<构建编号>'));
+  assert.match(readme, /1\.\d+\.<构建编号>/);
   assert.ok(readme.includes('GITHUB_RUN_NUMBER') && readme.includes('GITHUB_RUN_ATTEMPT'));
   assert.ok(readme.includes('100000 + 构建编号'));
   const readmeVersion = readme.match(/1\.(\d+)\.<构建编号>/);
