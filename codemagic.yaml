@@ -11,7 +11,7 @@ workflows:
       events:
         - push
       branch_patterns:
-        - pattern: 'main'
+        - pattern: 'ios-capacitor-foundation'
           include: true
     scripts:
       - name: Install pinned Capacitor dependencies
