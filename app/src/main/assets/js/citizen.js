@@ -32,7 +32,7 @@ function renderWalletLedger(){
   const delta=Number(t.delta),balance=Number(t.balance_after),valid=Number.isFinite(delta)&&Number.isFinite(balance);
   const memo=String(t.memo||'未填写摘要'),type=String(t.transaction_type||'其他');
   return '<details class="wallet-ledger-row"><summary><div><b class="'+(valid&&delta>0?'positive':'negative')+'">'+(valid?(delta>0?'+':'')+fmt(delta)+' XHC':'金额记录异常')+'</b><small>'+escapeText(memo)+'</small></div><div class="wallet-ledger-meta"><b>'+(valid?fmt(balance)+' XHC':'余额不可用')+'</b><small>'+escapeText(citizenDate(t.created_at))+'</small></div></summary><div class="wallet-ledger-detail"><span>流水类型：'+escapeText(typeLabels[type]||type||'未分类')+'</span><span>流水编号：'+escapeText(t.id||'未提供')+'</span><span>记账后余额：'+(valid?escapeText(fmt(balance))+' XHC':'不可用')+'</span><span>记录时间：'+escapeText(citizenDate(t.created_at))+'</span></div></details>';
- }).join('')||'<div class="empty">没有符合条件的收支记录。</div>';
+ }).join('')||'<div class="empty">'+escapeText(citizenT('citizen.wallet.transactions.empty','目前没有收支记录。钱包仅记录平台内部模拟账目。'))+'</div>';
  const pager=document.getElementById('walletLedgerPager');
  if(pager)pager.innerHTML='<span>共 '+filtered.length+' 条 · 第 '+xhWalletLedgerPage+' / '+pages+' 页</span><div><button type="button" data-wallet-page="prev" '+(xhWalletLedgerPage<=1?'disabled':'')+'>上一页</button><button type="button" data-wallet-page="next" '+(xhWalletLedgerPage>=pages?'disabled':'')+'>下一页</button></div>';
 }
