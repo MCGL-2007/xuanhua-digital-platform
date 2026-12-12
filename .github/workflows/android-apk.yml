@@ -57,6 +57,9 @@ jobs:
             echo "::error::Missing one or more signing credentials. Configure XUANHUA_KEYSTORE_PASSWORD, XUANHUA_KEY_ALIAS, and XUANHUA_KEY_PASSWORD in Actions secrets. Do not paste credentials into source files or chat."
             exit 1
           fi
+          # Strip accidental copy/paste whitespace; the original password has no whitespace.
+          XUANHUA_KEYSTORE_PASSWORD="$(printf '%s' "$XUANHUA_KEYSTORE_PASSWORD" | tr -d '[:space:]')"
+          XUANHUA_KEY_PASSWORD="$(printf '%s' "$XUANHUA_KEY_PASSWORD" | tr -d '[:space:]')"
           echo "::add-mask::$XUANHUA_KEYSTORE_PASSWORD"
           echo "::add-mask::$XUANHUA_KEY_PASSWORD"
                     # The original JKS signing key is validated with its configured store password.
