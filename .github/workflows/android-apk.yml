@@ -42,7 +42,7 @@ jobs:
             echo "::error::Missing Actions secret XUANHUA_SIGNING_BUNDLE."
             exit 1
           fi
-          printf '%s' "$XUANHUA_SIGNING_BUNDLE" | tr -d '\\r\\n ' | base64 --decode > "$SIGN_DIR/xuanhua-upload-key.p12"
+          printf '%s' "$XUANHUA_SIGNING_BUNDLE" | tr -d '\r\n ' | base64 --decode > "$SIGN_DIR/xuanhua-upload-key.p12"
           if [ ! -s "$SIGN_DIR/xuanhua-upload-key.p12" ]; then
             echo "::error::Decoded PKCS12 keystore is empty."
             exit 1
