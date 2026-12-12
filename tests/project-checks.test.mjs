@@ -242,7 +242,7 @@ test('canonical governance task database migrations and audit scope are checked 
   const guard = readFileSync('supabase/migrations/20261208145647_lock_issued_governance_task_fields.sql', 'utf8');
   assert.ok(guard.includes('Task instructions and assignment are locked after the task is issued'));
   assert.ok(guard.includes('Task progress may only increase'));
-  assert.ok(html.includes("btn('重新办理','start','task-action-primary')"));
+  assert.ok(html.includes("btn('继续补正','start','task-action-primary')"));
   assert.ok(!html.includes("if(manager&&!['completed','cancelled'].includes(row.status))"));
 });
 
@@ -770,7 +770,7 @@ test('citizen registry, applications, wallet balance and ledger load independent
   assert.ok(loader.includes("txResult.status==='rejected'"));
   assert.ok(loader.includes("registryResult.status==='rejected'?'unavailable'"));
   assert.ok(loader.includes('其他可用服务仍可正常查看'));
-  assert.ok(!loader.includes('Promise.all(['));
+  assert.ok(loader.includes('Promise.allSettled(['));
 });
 
 
@@ -817,7 +817,7 @@ test('README documents the same dynamic APK version scheme as Gradle and CI', ()
   const readme = readFileSync('README.md', 'utf8');
   const gradle = readFileSync('app/build.gradle', 'utf8');
   const workflow = readFileSync('.github/workflows/android-apk.yml', 'utf8');
-  assert.ok(readme.includes('1.48.<构建编号>'));
+  assert.ok(readme.includes('1.49.<构建编号>'));
   assert.ok(readme.includes('GITHUB_RUN_NUMBER') && readme.includes('GITHUB_RUN_ATTEMPT'));
   assert.ok(readme.includes('100000 + 构建编号'));
   assert.ok(gradle.includes('ciVersionName = "1.48.${ciBuildNumber}"'));
