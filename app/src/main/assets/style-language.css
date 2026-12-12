@@ -1,0 +1,7 @@
+/* Language selector: compact, accessible and consistent with the national masthead. */
+.language-control{display:flex;align-items:center;gap:5px;flex:0 0 auto;color:#fff;font-size:11px;white-space:nowrap}
+.language-control span{opacity:.85;font-weight:700}
+.language-control select{max-width:104px;min-width:82px;padding:7px 22px 7px 8px;border:1px solid rgba(255,255,255,.42);border-radius:8px;background:rgba(35,20,18,.24);color:#fff;font:inherit;font-size:11px}
+.language-control option{background:#fff;color:#28211d}
+@media(max-width:420px){.language-control span{display:none}.language-control select{min-width:72px;max-width:82px;padding-left:5px;padding-right:16px}.masthead-brand{gap:8px}}
+html[dir="rtl"]{direction:rtl}

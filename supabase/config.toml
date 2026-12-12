@@ -1,0 +1,4 @@
+project_id = "xuanhua-digital-platform"
+
+[functions.create-official]
+verify_jwt = true

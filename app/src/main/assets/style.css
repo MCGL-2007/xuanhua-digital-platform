@@ -1,0 +1,15 @@
+/* 玄华数字政务平台样式入口：按原有级联顺序加载各样式层。 */
+@import url('style-base.css');
+@import url('style-portal.css');
+@import url('style-workspaces.css');
+@import url('style-services.css');
+@import url('style-official.css');
+@import url('style-home.css');
+@import url('style-language.css');
+
+@import url('style-cases.css');
+
+@import url('style-global-search.css');
+
+@import url('style-document-studio.css');
+@import url('style-home-redesign.css');

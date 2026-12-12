@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+def ciBuildNumber = (System.getenv("XH_BUILD_NUMBER") ?: "0").toInteger()
+def ciVersionCode = 100000 + ciBuildNumber
+def ciVersionName = "1.48.${ciBuildNumber}"
+
+def signingStoreFile = System.getenv("XUANHUA_KEYSTORE_FILE")
+def signingStorePassword = System.getenv("XUANHUA_KEYSTORE_PASSWORD")
+def signingKeyAlias = System.getenv("XUANHUA_KEY_ALIAS")
+def signingKeyPassword = System.getenv("XUANHUA_KEY_PASSWORD")
+
+android {
+    namespace 'org.xuanhua.digital'
+    compileSdk 35
+
+    signingConfigs {
+        stable {
+            storeFile signingStoreFile ? file(signingStoreFile) : null
+            storePassword signingStorePassword
+            keyAlias signingKeyAlias
+            keyPassword signingKeyPassword
+        }
+    }
+
+    androidResources { noCompress += ['ttf'] }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.stable
+        }
+        release {
+            signingConfig signingConfigs.stable
+            minifyEnabled false
+        }
+    }
+
+    defaultConfig {
+        applicationId 'org.xuanhua.digital'
+        minSdk 23
+        targetSdk 35
+        versionCode ciVersionCode
+        versionName ciVersionName
+    }
+}

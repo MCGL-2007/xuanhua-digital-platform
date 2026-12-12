@@ -1,0 +1,45 @@
+/* 国家公文拟稿室 */
+.studio-workspace{display:grid;gap:14px;margin:0 16px 14px}
+.studio-editor{margin:0;padding:16px}
+.studio-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.studio-section-head small{font-size:9px;letter-spacing:1.4px;color:#a17b4d;font-weight:800}
+.studio-section-head h3{font-size:16px;margin:4px 0 0;color:#4a302a}
+.studio-section-head>span,.studio-lock{font-size:10px;color:#8c2630;background:#f8eeea;border-radius:20px;padding:6px 9px;white-space:nowrap}
+.studio-editor label{display:block;margin:12px 0 5px;font-size:11px;font-weight:750;color:#6c5548}
+.studio-editor input,.studio-editor select,.studio-editor textarea{box-sizing:border-box;width:100%;border:1px solid #e4d9cc;border-radius:8px;background:#fffdf9;padding:11px;color:#342a25;font:inherit;font-size:13px;outline:none}
+.studio-editor input:focus,.studio-editor select:focus,.studio-editor textarea:focus{border-color:#a9784d;box-shadow:0 0 0 3px #a9784d18}
+.studio-editor textarea{min-height:190px;line-height:1.9;resize:vertical}
+.studio-two-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.studio-validation{margin-top:13px;padding:10px 12px;border-radius:8px;background:#f7f1e8;color:#81603b;font-size:11px;line-height:1.7}
+.studio-validation.is-valid{background:#edf4ed;color:#386642}
+.studio-validation.has-errors{background:#fbefed;color:#9a3531}
+.studio-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.studio-actions button{flex:1;min-width:110px}
+.studio-preview-panel{min-width:0}
+.studio-preview-panel>.studio-section-head{margin:0 3px 10px}
+.studio-paper{min-height:440px;margin:0;padding:34px 25px;background:#fffefb;border:1px solid #e5d9c9;box-shadow:0 8px 25px #35200c0c;color:#29221e}
+.studio-paper-top{text-align:center;color:#a12630;font-family:serif;font-size:19px;font-weight:800;letter-spacing:2px;border-bottom:2px solid #a12630;padding:4px 0 14px}
+.studio-paper-number{text-align:center;color:#a12630;font-size:11px;margin:12px 0}
+.studio-paper-kind{text-align:center;color:#92704c;font-size:10px;letter-spacing:2px;margin:22px 0 8px}
+.studio-paper h2{text-align:center;font-family:serif;font-size:19px;line-height:1.6;margin:0 0 24px;color:#332720}
+.studio-paper-recipient{font-size:13px;line-height:2;margin:0 0 14px}
+.studio-paper-body{font-family:serif;font-size:13px;line-height:2.05;white-space:normal;overflow-wrap:anywhere}
+.studio-paper-body p{text-indent:2em;margin:0 0 9px}
+.studio-paper-sign{text-align:right;font-family:serif;font-size:13px;margin-top:34px}
+.studio-paper-date{text-align:right;font-size:12px;margin-top:8px}
+.studio-paper-placeholder{min-height:370px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#9a8b7c}
+.studio-paper-placeholder span{font-size:10px;letter-spacing:2px;color:#a12630}
+.studio-paper-placeholder b{font-family:serif;font-size:20px;color:#57483b;margin:16px 0 6px}
+.studio-paper-placeholder p{font-size:11px;line-height:1.8}
+.studio-drafts-panel{margin:0 16px 14px;padding:16px}
+.studio-draft-list{display:grid;gap:8px}
+.studio-draft-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #eee4d8;border-radius:9px;background:#fffdfa}
+.studio-draft-row>div{min-width:0;display:grid;gap:5px}
+.studio-draft-row small{font-size:10px;color:#9a8069}
+.studio-draft-row b{font-size:13px;color:#47352c;overflow-wrap:anywhere}
+.studio-draft-row p{font-size:10px;color:#897d71;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.studio-draft-row button{flex:0 0 auto;border:1px solid #dfcdb9;background:#fff8f0;color:#84202a;border-radius:7px;padding:8px 10px;font-size:10px}
+.studio-empty{padding:20px;text-align:center;color:#8d8175;font-size:11px;line-height:1.8;background:#faf7f2;border-radius:9px}
+#documentStudio .page-heading>.primary{margin-top:12px}
+@media(min-width:760px){.studio-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.studio-paper{position:sticky;top:14px}.studio-drafts-panel{margin-left:16px;margin-right:16px}}
+@media(max-width:380px){.studio-two-fields{grid-template-columns:1fr}.studio-paper{padding:25px 18px}.studio-draft-row{align-items:flex-start;flex-direction:column}.studio-draft-row button{align-self:flex-end}}

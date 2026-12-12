@@ -1,0 +1,25 @@
+# Local and CI signing material must never be committed
+/signing/*.jks
+/signing/*.keystore
+/signing/*.keystore.*
+*.jks
+*.keystore
+*.keystore.*
+
+# Local signing configuration and environment files
+signing.env
+.env
+.env.*
+!.env.example
+
+# Android/Gradle build outputs
+.gradle/
+**/build/
+*.apk
+*.aab
+
+# IDE and local machine files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

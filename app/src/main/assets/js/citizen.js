@@ -1,0 +1,179 @@
+/* 玄华数字政务平台：公民登记、证件和模拟钱包业务。 */
+function citizenT(key,fallback){return window.xhT?window.xhT(key,fallback):fallback;}
+function citizenDate(value){
+ const d=value?new Date(value):null;
+ const locale=window.xhGetLanguage?.()||document.documentElement.lang||'zh-CN';
+ return d&&!Number.isNaN(d.getTime())?new Intl.DateTimeFormat(locale,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(d):citizenT('citizen.date.unavailable','时间记录不可用');
+}
+function citizenStatusLabel(status){
+ const labels={pending:['citizen.status.pending','等待审核'],approved:['citizen.status.approved','审核通过'],rejected:['citizen.status.rejected','未予批准'],active:['citizen.status.active','有效'],suspended:['citizen.status.suspended','已暂停'],revoked:['citizen.status.revoked','已注销']};
+ const entry=labels[status];return entry?citizenT(entry[0],entry[1]):citizenT('citizen.status.unknown','状态待核验');
+}
+async function loadCitizenServices(){
+ const p=xhProfile(),status=document.getElementById('citizenApplicationStatus');
+ if(!p){
+  document.getElementById('citizenCardName').textContent=citizenT('citizen.login.required','请先登录');
+  document.getElementById('citizenCardNumber').textContent=citizenT('citizen.login.apply','登录后提交入籍申请');
+  document.getElementById('citizenCardRegion').textContent=citizenT('citizen.region.prefix','户籍地区：')+citizenT('citizen.not.registered','未登记');
+  document.getElementById('citizenCardIssuedAt').textContent=citizenT('citizen.issued.prefix','签发日期：')+'—';
+  document.getElementById('myCitizenApplications').textContent=citizenT('citizen.login.cloud','请登录云端账户。');
+  document.getElementById('walletBalance').textContent='—';
+  document.getElementById('walletTransactions').textContent=citizenT('citizen.login.cloud','请登录云端账户。');
+  document.getElementById('citizenApplicationForm').hidden=false;
+  document.getElementById('citizenReviewPanel').hidden=true;
+  document.getElementById('walletTreasuryPanel').hidden=true;
+  return;
+ }
+ try{
+  // Load each service independently so a wallet outage cannot hide a valid citizen record.
+  const results=await Promise.allSettled([
+   xhApi('/rest/v1/citizen_registry?select=citizen_number,legal_name,region,status,issued_at&user_id=eq.'+encodeURIComponent(p.id)+'&limit=1'),
+   xhApi('/rest/v1/citizen_applications?select=id,legal_name,region,status,review_note,created_at,reviewed_at&user_id=eq.'+encodeURIComponent(p.id)+'&order=created_at.desc'),
+   xhApi('/rest/v1/wallet_accounts?select=balance,currency_code&user_id=eq.'+encodeURIComponent(p.id)+'&limit=1'),
+   xhApi('/rest/v1/wallet_transactions?select=id,delta,balance_after,transaction_type,memo,created_at&user_id=eq.'+encodeURIComponent(p.id)+'&order=created_at.desc&limit=30')
+  ]);
+  const [registryResult,appsResult,accountResult,txResult]=results;
+  const errors=[];
+  const registry=registryResult.status==='fulfilled'?registryResult.value:null;
+  const apps=appsResult.status==='fulfilled'?appsResult.value:null;
+  const account=accountResult.status==='fulfilled'?accountResult.value:null;
+  const tx=txResult.status==='fulfilled'?txResult.value:null;
+  const c=registry?.[0];
+  if(registryResult.status==='rejected'){
+   errors.push('公民登记信息暂不可用');
+   document.getElementById('citizenCardName').textContent='登记信息暂不可用';
+   document.getElementById('citizenCardNumber').textContent='请稍后刷新核验';
+   document.getElementById('citizenCardRegion').textContent=citizenT('citizen.region.prefix','户籍地区：')+'—';
+   document.getElementById('citizenCardIssuedAt').textContent=citizenT('citizen.issued.prefix','签发日期：')+'—';
+  }else{
+   document.getElementById('citizenCardName').textContent=c?c.legal_name:citizenT('citizen.not.registered','尚未入籍');
+   document.getElementById('citizenCardNumber').textContent=c?c.citizen_number:citizenT('citizen.application.required','提交入籍申请并经审核后领取');
+   document.getElementById('citizenCardRegion').textContent=citizenT('citizen.region.prefix','户籍地区：')+(c?.region||citizenT('citizen.not.registered','未登记'));
+   document.getElementById('citizenCardIssuedAt').textContent=citizenT('citizen.issued.prefix','签发日期：')+(c?citizenDate(c.issued_at):'—');
+  }
+  const card=document.getElementById('citizenCard');
+  if(card){
+   card.dataset.status=registryResult.status==='rejected'?'unavailable':c?.status||'not-issued';
+   card.setAttribute('aria-label',registryResult.status==='rejected'?'公民登记信息暂不可用':c?citizenT('citizen.card.aria.prefix','玄华公民证，')+c.legal_name+'，'+citizenStatusLabel(c.status):citizenT('citizen.card.aria.unissued','尚未签发公民证'));
+  }
+  document.getElementById('citizenApplicationForm').hidden=!!c||registryResult.status==='rejected';
+  const applicationList=document.getElementById('myCitizenApplications');
+  if(appsResult.status==='rejected'){
+   errors.push('申请记录暂不可用');
+   applicationList.textContent='申请记录暂不可用，请稍后刷新。';
+  }else{
+   applicationList.innerHTML=(apps||[]).map(a=>{
+    const state=a.status==='pending'?citizenT('citizen.application.state.processing','处理中'):a.status==='approved'?citizenT('citizen.application.state.completed','已办结'):citizenT('citizen.application.state.resubmit','需补充后重新申请');
+   return '<article class="citizen-application-record"><div class="citizen-application-top"><b>'+escapeText(a.legal_name)+'</b><span class="citizen-status citizen-status-'+escapeText(a.status)+'">'+escapeText(citizenStatusLabel(a.status))+'</span></div><p>'+escapeText(citizenT('citizen.application.region.prefix','户籍地区：'))+escapeText(a.region)+'</p><div class="citizen-process"><span class="done">'+escapeText(citizenT('citizen.application.step.submitted','申请提交'))+'</span><i></i><span class="'+(a.status==='pending'?'current':'done')+'">'+escapeText(citizenT('citizen.application.step.review','资格审核'))+'</span><i></i><span class="'+(a.status==='pending'?'waiting':'done')+'">'+escapeText(a.status==='approved'?citizenT('citizen.application.step.issued','公民证签发'):a.status==='rejected'?citizenT('citizen.application.step.ended','审核结束'):citizenT('citizen.application.step.result','办理结果'))+'</span></div><small>'+escapeText(citizenT('citizen.application.submitted.prefix','提交：'))+escapeText(citizenDate(a.created_at))+(a.reviewed_at?escapeText(citizenT('citizen.application.reviewed.prefix',' · 审核：'))+escapeText(citizenDate(a.reviewed_at)):'')+'</small>'+(a.review_note?'<p class="citizen-review-note">'+escapeText(citizenT('citizen.application.reviewNote.prefix','审核意见：'))+escapeText(a.review_note)+'</p>':'')+'</article>';
+   }).join('')||'<div class="empty">'+escapeText(citizenT('citizen.application.empty','暂无申请记录。填写申请后，可在这里查看受理和审核进度。'))+'</div>';
+  }
+  document.getElementById('walletBalance').textContent=accountResult.status==='fulfilled'?String(account?.[0]?.balance??0)+' XHC':'暂不可用';
+  document.getElementById('walletAccountNumber').textContent=accountResult.status==='fulfilled'?citizenT('citizen.wallet.account.prefix','账户 ')+p.id.slice(0,8).toUpperCase()+' · '+(account?.[0]?.currency_code||'XHC'):'钱包账户读取失败';
+  if(accountResult.status==='rejected')errors.push('钱包余额暂不可用');
+  const transactionList=document.getElementById('walletTransactions');
+  if(txResult.status==='rejected'){
+   errors.push('钱包流水暂不可用');
+   transactionList.textContent='钱包流水暂不可用，请稍后刷新。';
+  }else{
+   transactionList.innerHTML=(tx||[]).map(t=>'<article class="wallet-ledger-row"><div><b class="'+(t.delta>0?'positive':'negative')+'">'+(t.delta>0?'+':'')+String(t.delta)+' XHC</b><small>'+escapeText(t.memo)+'</small></div><div class="wallet-ledger-meta"><b>'+String(t.balance_after)+' XHC</b><small>'+escapeText(citizenDate(t.created_at))+'</small></div></article>').join('')||'<div class="empty">'+escapeText(citizenT('citizen.wallet.transactions.empty','暂无收支记录。钱包只记录平台内部模拟账目。'))+'</div>';
+  }
+  if(errors.length&&status)status.textContent=errors.join('；')+'，其他可用服务仍可正常查看。';
+  const review=role()==='superadmin';
+  document.getElementById('citizenReviewPanel').hidden=!review;
+  document.getElementById('walletTreasuryPanel').hidden=!review;
+  if(review)await loadCitizenReviewQueue();
+ }catch(e){if(status)status.textContent=citizenT('citizen.load.failed','公民服务载入失败：')+e.message;console.warn(e)}
+}
+async function submitCitizenApplication(){
+ const p=xhProfile(),status=document.getElementById('citizenApplicationStatus');
+ const button=document.querySelector('#citizenApplicationForm [data-citizen-action="submit-application"]');
+ if(window.xhCitizenApplicationSubmitting)return;
+ const legal_name=val('citizenLegalName').trim(),region=document.getElementById('citizenLegalRegion').value,statement=val('citizenStatement').trim();
+ if(!p){status.textContent='请先登录后提交申请';return}
+ if(legal_name.length<2||!region){status.textContent='请填写公民姓名并选择户籍地区';return}
+ if(statement.length>500){status.textContent='申请说明不能超过500个字符';return}
+ window.xhCitizenApplicationSubmitting=true;
+ if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='正在提交…'}
+ status.textContent='正在提交申请，请勿重复点击…';
+ try{
+  await xhApi('/rest/v1/citizen_applications',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:p.id,legal_name,region,statement})});
+  let auditWarning='';
+  try{await xhAudit('citizen.application.submit','citizen',p.id,{region})}
+  catch(auditError){auditWarning='申请已提交，但审计日志写入失败：'+auditError.message}
+  status.textContent='申请已提交，等待总管理员审核。'+(auditWarning?' '+auditWarning:'');
+  document.getElementById('citizenLegalName').value='';
+  document.getElementById('citizenLegalRegion').value='';
+  document.getElementById('citizenStatement').value='';
+  await loadCitizenServices();
+  if(auditWarning)status.textContent='申请已提交，等待总管理员审核。'+auditWarning;
+ }catch(e){status.textContent='提交失败：'+e.message+'。如提示已有待审核申请，请查看下方申请记录。'}
+ finally{
+  window.xhCitizenApplicationSubmitting=false;
+  if(button){button.disabled=false;button.textContent=button.dataset.originalText||'提交入籍申请'}
+ }
+}
+async function loadCitizenReviewQueue(){
+ const list=document.getElementById('citizenReviewList'),select=document.getElementById('walletTargetCitizen');if(!list)return;
+ try{
+  const apps=await xhApi('/rest/v1/citizen_applications?select=id,user_id,legal_name,region,statement,created_at&status=eq.pending&order=created_at.asc');
+  list.innerHTML=(apps||[]).map(a=>'<article class="citizen-review-record"><div class="citizen-application-top"><b>'+escapeText(a.legal_name)+'</b><span class="citizen-status citizen-status-pending">待审核</span></div><p>'+escapeText(a.region)+' · '+escapeText(a.statement||'未填写说明')+'</p><small>提交时间：'+escapeText(citizenDate(a.created_at))+'</small><label for="citizenReviewNote_'+a.id+'">审核意见 / 不予批准原因</label><textarea id="citizenReviewNote_'+a.id+'" maxlength="500" placeholder="批准时可填写补充意见；不予批准时必须填写原因"></textarea><div class="citizen-review-actions"><button class="primary" type="button" data-citizen-review-id="'+escapeText(a.id)+'" data-citizen-approve="true">批准并发证</button><button class="secondary" type="button" data-citizen-review-id="'+escapeText(a.id)+'" data-citizen-approve="false">不予批准</button></div></article>').join('')||'<div class="empty">当前没有待审核申请。</div>';
+  const citizens=await xhApi('/rest/v1/citizen_registry?select=user_id,legal_name,citizen_number&status=eq.active&order=legal_name.asc');
+  if(select)select.innerHTML='<option value="">选择已登记公民</option>'+(citizens||[]).map(c=>'<option value="'+escapeText(c.user_id)+'">'+escapeText(c.legal_name)+' · '+escapeText(c.citizen_number)+'</option>').join('');
+ }catch(e){list.textContent='审核队列载入失败：'+e.message}
+}
+async function reviewCitizenApplication(id,approve){
+ if(!canEditMasterData()){alert('仅总管理员可以审核入籍申请');return}
+ window.xhCitizenReviewBusy=window.xhCitizenReviewBusy||new Set();
+ if(window.xhCitizenReviewBusy.has(id))return;
+ const note=document.getElementById('citizenReviewNote_'+id)?.value.trim()||'';
+ if(!approve&&!note){alert('请填写不予批准原因');return}
+ if(!await xhConfirm(approve?'确认批准此项入籍申请并签发公民证？':'确认不予批准此项申请？请核对审核意见。'))return;
+ window.xhCitizenReviewBusy.add(id);
+ try{
+  await xhApi('/rest/v1/rpc/xh_review_citizen_application',{method:'POST',body:JSON.stringify({p_application_id:id,p_approve:approve,p_note:note})});
+  let auditWarning='';
+  try{await xhAudit('citizen.application.review','citizen',id,{approved:approve,note})}
+  catch(auditError){auditWarning='；但审计日志写入失败：'+auditError.message}
+  await loadCitizenServices();
+  if(auditWarning)alert((approve?'申请已批准并签发公民证':'申请已不予批准')+auditWarning);
+ }catch(e){alert('审核未完成：'+e.message)}
+ finally{window.xhCitizenReviewBusy.delete(id)}
+}
+window.addEventListener('xh-language-change',()=>{const page=document.getElementById('citizen');if(page?.classList.contains('active'))loadCitizenServices();});
+async function submitWalletAdjustment(){
+ if(!canEditMasterData()){alert('仅总管理员可以办理国库业务');return}
+ if(window.xhWalletAdjustmentBusy)return;
+ const user_id=document.getElementById('walletTargetCitizen').value,amount=Number(document.getElementById('walletAmount').value),op=document.getElementById('walletOperation').value,memo=val('walletMemo').trim(),status=document.getElementById('walletAdminStatus');
+ if(!user_id||!Number.isSafeInteger(amount)||amount<1||amount>100000000||!memo){status.textContent='请选择公民，填写有效整数数量和操作依据';return}
+ const delta=op==='issue'?amount:-amount;
+ if(!await xhConfirm('确认'+(delta>0?'发放':'扣减')+' '+amount+' XHC？该操作会写入不可直接删除的账目流水。'))return;
+ window.xhWalletAdjustmentBusy=true;
+ const button=document.querySelector('#walletTreasuryPanel [data-citizen-action="submit-wallet-adjustment"]');
+ if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='正在登记账目…'}
+ status.textContent='正在办理并登记账目…';
+ try{
+  await xhApi('/rest/v1/rpc/xh_wallet_adjust',{method:'POST',body:JSON.stringify({p_user_id:user_id,p_delta:delta,p_memo:memo})});
+  let auditWarning='';
+  try{await xhAudit('wallet.adjust','wallet',user_id,{delta,memo})}
+  catch(auditError){auditWarning=' 账目已成功登记，但审计日志写入失败：'+auditError.message}
+  status.textContent='国库操作完成，账目已登记。'+auditWarning;
+  document.getElementById('walletAmount').value='';
+  document.getElementById('walletMemo').value='';
+  await loadCitizenServices();
+  if(auditWarning)status.textContent='国库操作完成，账目已登记。'+auditWarning;
+ }catch(e){status.textContent='办理失败：'+e.message}
+ finally{window.xhWalletAdjustmentBusy=false;if(button){button.disabled=false;button.textContent=button.dataset.originalText||'确认办理'}}
+}
+
+/* 公民服务采用事件委托，避免页面结构和业务代码继续耦合内联处理器。 */
+document.addEventListener('click',event=>{
+ const target=event.target.closest?.('[data-citizen-action],[data-citizen-page],[data-citizen-review-id]');
+ if(!target)return;
+ if(target.dataset.citizenPage){openPage(target.dataset.citizenPage);return;}
+ const action=target.dataset.citizenAction;
+ if(action==='home'){goHome();return;}
+ if(action==='save-profile'){saveProfile();return;}
+ if(action==='submit-application'){submitCitizenApplication();return;}
+ if(action==='submit-wallet-adjustment'){submitWalletAdjustment();return;}
+ if(target.hasAttribute('data-citizen-review-id'))reviewCitizenApplication(target.dataset.citizenReviewId,target.dataset.citizenApprove==='true');
+});

@@ -1,0 +1,334 @@
+/* 1.25 · Distinct institutional workspaces and tactile navigation */
+.home-grid .home-item{position:relative;overflow:hidden;min-height:116px;padding:14px 13px 13px 15px;border-left:3px solid var(--tile-accent,#9b2732);border-radius:13px;background:linear-gradient(145deg,var(--tile-wash,#fff),#fff 72%);box-shadow:0 5px 15px rgba(45,31,20,.045);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.home-grid .home-item::after{content:attr(data-portal-label);position:absolute;right:10px;top:10px;padding:3px 6px;border-radius:4px;background:var(--tile-wash,#f7f1e8);color:var(--tile-accent,#8d1d28);font-size:8px;letter-spacing:.4px;font-weight:800}
+.home-grid .home-item::before{content:"";position:absolute;width:72px;height:72px;right:-28px;bottom:-35px;border:1px solid color-mix(in srgb,var(--tile-accent,#9b2732) 16%,transparent);border-radius:50%;box-shadow:0 0 0 10px color-mix(in srgb,var(--tile-accent,#9b2732) 4%,transparent)}
+.home-grid .home-item>span{display:grid;place-items:center;width:36px;height:36px;margin:2px 0 4px;border:1px solid color-mix(in srgb,var(--tile-accent,#9b2732) 20%,transparent);border-radius:10px;background:var(--tile-wash,#f8eeee);color:var(--tile-accent,#8d1d28);font-size:19px}
+.home-grid .home-item>b{font-size:14px;letter-spacing:.2px}
+.home-grid .home-item>small{font-size:10px;color:#81786e}
+.home-grid .home-item[data-group="state"]{--tile-accent:#8d1d28;--tile-wash:#f7ece8}
+.home-grid .home-item[data-group="governance"]{--tile-accent:#405d83;--tile-wash:#edf1f6}
+.home-grid .home-item[data-group="personal"]{--tile-accent:#52765e;--tile-wash:#edf3ed}
+.home-grid .home-item:active{transform:translateY(2px) scale(.985);box-shadow:0 1px 4px rgba(45,31,20,.08)}
+.home-grid .home-item:focus-visible,.bottom-nav button:focus-visible,.page button:focus-visible{outline:3px solid #c49b55;outline-offset:2px}
+.home-service-tabs button{transition:background .16s,color .16s,transform .16s}
+.home-service-tabs button.active{background:#72202a;color:#fff;border-color:#72202a;box-shadow:0 3px 10px #72202a22}
+.bottom-nav button{position:relative;transition:color .16s,transform .16s}
+.bottom-nav button.selected::before{content:"";position:absolute;top:-7px;left:25%;right:25%;height:3px;border-radius:0 0 4px 4px;background:#a77b43}
+.bottom-nav button:active{transform:translateY(1px)}
+
+/* A different visual identity for each official function */
+.page-heading{position:relative;overflow:hidden;padding:20px 20px 18px}
+.page-heading::after{position:absolute;right:14px;top:53px;max-width:42%;padding:5px 8px;border:1px solid currentColor;border-radius:4px;opacity:.16;font-size:9px;letter-spacing:1px;font-weight:900;pointer-events:none;white-space:nowrap}
+#citizen .page-heading::after{content:"CITIZEN SERVICE";color:#8b6a3b}
+#institutions .institution-masthead::after{content:"STATE INSTITUTIONS";position:absolute;right:20px;bottom:19px;color:#f5dfb7;font-size:9px;letter-spacing:1.5px;opacity:.55}
+#laws .page-heading::after{content:"LEGAL AUTHORITY";color:#8d6b32}
+#election .page-heading::after{content:"ELECTION COMMISSION";color:#477352}
+#notices .page-heading::after{content:"PUBLIC INFORMATION";color:#8d1d28}
+#officialDocs .page-heading::after{content:"OFFICIAL RECORD";color:#8d1d28}
+#parliament .page-heading::after{content:"PEOPLE'S ASSEMBLY";color:#405d83}
+#audit .page-heading::after{content:"AUDIT & OVERSIGHT";color:#745d8b}
+#feedback .service-hall-hero::after{content:"CIVIC SERVICE";display:block;margin-top:12px;color:#f3d8a7;font-size:9px;letter-spacing:1.7px;opacity:.72}
+#files .page-heading::after{content:"NATIONAL ARCHIVE";color:#477982}
+#admin .page-heading::after{content:"ACCOUNT AUTHORITY";color:#8c7660}
+#planner .page-heading::after{content:"OFFICE SCHEDULE";color:#9a7439}
+#community .page-heading::after{content:"CIVIC FORUM";color:#a4494d}
+#notifications .notification-hero::after{content:"PERSONAL DISPATCH";display:block;margin-top:12px;color:#f0d5a4;font-size:9px;letter-spacing:1.7px;opacity:.72}
+#parliament .panel,#parliament .parliament-overview{border-top:3px solid #536d91}
+#election .panel,#election .election-simulator{border-top:3px solid #63866a}
+#laws .panel,#laws .constitution-reader{border-top:3px solid #b18a4a}
+#officialDocs .info-card,#notices .info-card{border-left:3px solid #9a2732}
+#files .panel{border-top:3px solid #54828a}
+#citizen .panel,#feedback .panel{border-top:3px solid #63836b}
+#admin .panel,#audit .panel{border-top:3px solid #82718d}
+#parliament .panel h3,#election .panel h3,#laws .panel h3,#files .panel h3{letter-spacing:.25px}
+.page .panel{box-shadow:0 5px 18px rgba(44,31,19,.045);transition:box-shadow .18s ease,transform .18s ease}
+.page .panel:focus-within{box-shadow:0 8px 24px rgba(44,31,19,.09)}
+.page .primary,.page .secondary,.page .panel button,.page .info-card button{transition:filter .16s,transform .16s,box-shadow .16s}
+.page .primary:active,.page .secondary:active,.page .panel button:active,.page .info-card button:active{transform:translateY(1px);filter:brightness(.96)}
+.page-context-bar{border-bottom-color:#d8c9b5;box-shadow:0 3px 12px rgba(45,31,20,.035)}
+.page-context-bar::before{content:"";width:3px;align-self:stretch;min-height:31px;border-radius:3px;background:#9b2732}
+.page-context-bar[data-section="国家事务"]::before{background:#9b2732}
+.page-context-bar[data-section="政务工作"]::before{background:#405d83}
+.page-context-bar[data-section="公民服务"]::before{background:#52765e}
+.page-context-bar[data-section="档案管理"]::before{background:#54828a}
+.page-context-bar[data-section="系统管理"]::before{background:#82718d}
+.page-context-bar[data-section="个人工作台"]::before{background:#a17a43}
+.page-context-bar[data-section="议会事务"]::before{background:#405d83}
+@media(max-width:390px){.home-grid .home-item{min-height:110px;padding:12px}.home-grid .home-item::after{font-size:7px;right:7px;top:8px}.home-grid .home-item>span{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.page-enter,.home-grid .home-item,.bottom-nav button,.page .panel,.page .primary,.page .secondary{animation:none!important;transition:none!important}}
+
+
+/* 1.26 · Deliberative ballot: staged, private and auditable interaction */
+#voting .voting-banner{background:linear-gradient(145deg,#182d43,#263f59 62%,#182b40);border-bottom:3px solid #b18a4a}
+#voting .voting-trust-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:12px 15px;background:#e9edf1}
+#voting .voting-trust-strip span{padding:8px 9px;border:1px solid #d4dce4;border-radius:7px;background:#f8fafc;color:#42566c;font-size:10px;text-align:center}
+#voting .vote-compose{margin:14px 15px 18px;padding:17px;border:1px solid #e3d9ca;border-top:3px solid #b18a4a;border-radius:12px;background:#fff;box-shadow:0 6px 18px #1d2b3b0b}
+#voting .vote-compose-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#voting .vote-compose-heading small{color:#a17a43;font-size:9px;letter-spacing:1.8px;font-weight:800}
+#voting .vote-compose-heading h3{margin:4px 0;font-size:17px;color:#263b50}
+#voting .vote-compose-mark{padding:5px 8px;border:1px solid #e7ddcd;border-radius:4px;color:#8b6a3d;font-size:9px}
+#voting .vote-compose label{display:block;margin:12px 0 6px;color:#5f6872;font-size:11px}
+#voting .vote-compose input,#voting .vote-compose textarea{width:100%;padding:11px;border:1px solid #dce2e8;border-radius:7px;background:#fbfcfd;font:inherit;font-size:12px}
+#voting .vote-compose textarea{min-height:78px}
+#voting .vote-filter{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-top:1px solid #e4e8ec;border-bottom:1px solid #e4e8ec;background:#eef1f4}
+#voting .vote-filter b{color:#2c4055;font-size:14px}
+#voting .vote-filter select{max-width:120px;padding:8px;border:1px solid #d5dce3;border-radius:7px;background:#fff}
+#voting .vote-card-cloud{margin:12px 15px;padding:16px;border:1px solid #dce2e8;border-left:4px solid #536e89;border-radius:10px;background:#fff;box-shadow:0 4px 14px #25384c0a}
+#voting .vote-card-cloud h3{margin:12px 0 7px;color:#263b50;font-size:16px;line-height:1.55}
+#voting .vote-card-cloud>p{font-size:12px;line-height:1.85;color:#68727d}
+#voting .poll-state{display:inline-flex;align-items:center;padding:5px 8px;border-radius:4px;font-size:10px;font-weight:800}
+#voting .poll-state.open{background:#eaf0f6;color:#3e5b78}
+#voting .poll-state.submitted{background:#edf3ed;color:#416b4a}
+#voting .poll-state.closed{background:#f2ece2;color:#886331}
+#voting .poll-enter-button{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:13px;padding:13px 14px;border:0;border-radius:7px;background:#263f59;color:#fff;font-size:12px;font-weight:700}
+#voting .poll-enter-button span{font-size:19px}
+#voting .poll-private-note,#voting .poll-sealed-note{margin-top:12px;padding:10px 11px;border-radius:7px;background:#f3f5f7;color:#617080;font-size:11px;line-height:1.7}
+#voting .poll-sealed-note{background:#f7f1e7;color:#81633d}
+#voting .ballot-overlay{position:fixed;z-index:100;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(13,25,38,.72);backdrop-filter:blur(5px)}
+#voting .ballot-workspace{width:min(100%,520px);max-height:92dvh;overflow:auto;padding:18px 17px calc(18px + env(safe-area-inset-bottom));border:1px solid #d9dfe5;border-radius:16px 16px 12px 12px;background:#f9fafb;box-shadow:0 20px 60px #07111f55;animation:ballotRise .22s ease-out}
+@keyframes ballotRise{from{transform:translateY(24px);opacity:.5}to{transform:translateY(0);opacity:1}}
+#voting .ballot-workspace-top{display:flex;justify-content:space-between;align-items:center;color:#8b6a3d;font-size:10px;font-weight:800;letter-spacing:1px}
+#voting .ballot-workspace-top button{width:32px;height:32px;border:1px solid #dce1e6;border-radius:50%;background:#fff;color:#56616d;font-size:20px}
+#voting .ballot-progress{display:flex;align-items:center;gap:6px;margin:15px 0 20px;color:#a2aab2;font-size:9px;white-space:nowrap}
+#voting .ballot-progress i{height:1px;flex:1;background:#dce1e6}
+#voting .ballot-progress .current{color:#2d4964;font-weight:900}
+#voting .ballot-progress .done{color:#4c7957;font-weight:800}
+#voting .ballot-stage-mark{color:#9a7440;font-size:9px;letter-spacing:1.3px;font-weight:900}
+#voting .ballot-workspace h2{margin:7px 0 9px;color:#233a51;font-size:20px;line-height:1.5}
+#voting .ballot-description{padding:12px;border-left:3px solid #b28b4e;background:#fff;font-size:12px;line-height:1.9;color:#596573;white-space:pre-wrap}
+#voting .ballot-rules{margin:14px 0;padding:12px 13px;border:1px solid #e2e6e9;border-radius:8px;background:#f1f4f6}
+#voting .ballot-rules b{color:#344c63;font-size:11px}
+#voting .ballot-rules ul{margin:7px 0 0;padding-left:18px;color:#687481;font-size:10px;line-height:1.9}
+#voting .ballot-choice-heading{display:flex;justify-content:space-between;align-items:center;margin:17px 0 9px;color:#2d4359;font-size:12px}
+#voting .ballot-choice-heading small{color:#89939c;font-size:9px}
+#voting .ballot-choice-list{display:grid;gap:8px}
+#voting .ballot-choice{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #dce2e8;border-radius:8px;background:#fff;cursor:pointer}
+#voting .ballot-choice:has(input:checked){border-color:#526e89;background:#edf2f6;box-shadow:0 0 0 2px #526e8918}
+#voting .ballot-choice input{position:absolute;opacity:0;pointer-events:none}
+#voting .ballot-choice-index{color:#9a7440;font-size:10px;font-weight:900}
+#voting .ballot-choice-text{flex:1;color:#35485b;font-size:13px;font-weight:700}
+#voting .ballot-choice-check{display:grid;place-items:center;width:20px;height:20px;border:1px solid #d7dee5;border-radius:50%;color:transparent;font-size:11px}
+#voting .ballot-choice:has(input:checked) .ballot-choice-check{border-color:#3e6c4a;background:#3e6c4a;color:#fff}
+#voting .ballot-stage-status{min-height:20px;margin:11px 0;color:#8a6332;font-size:10px;line-height:1.6}
+#voting .ballot-workspace-actions{display:flex;gap:8px;margin-top:9px}
+#voting .ballot-cancel,#voting .ballot-next{flex:1;padding:12px 10px;border-radius:7px;font-size:11px;font-weight:800}
+#voting .ballot-cancel{border:1px solid #d7dfe5;background:#fff;color:#65717d}
+#voting .ballot-next{border:1px solid #263f59;background:#263f59;color:#fff}
+#voting .ballot-review-seal{display:inline-block;margin:10px 0;padding:6px 10px;border:1px solid #b18a4a;color:#8b6636;font-size:10px;font-weight:900;letter-spacing:1.2px}
+#voting .ballot-review-caption{color:#71808e;font-size:11px;line-height:1.7}
+#voting .ballot-review-choice{margin:18px 0;padding:18px;border:1px solid #dce3e9;border-left:4px solid #4f6b86;border-radius:8px;background:#fff}
+#voting .ballot-review-choice small,#voting .ballot-review-choice b{display:block}
+#voting .ballot-review-choice small{color:#89939c;font-size:10px}
+#voting .ballot-review-choice b{margin-top:8px;color:#253d55;font-size:21px}
+#voting .ballot-final-warning{padding:12px;border:1px solid #eadfce;border-radius:8px;background:#f8f3eb}
+#voting .ballot-final-warning b{color:#876333;font-size:11px}
+#voting .ballot-final-warning p{margin:5px 0 0;color:#776d60;font-size:10px;line-height:1.8}
+#voting .ballot-workspace-actions button:disabled{opacity:.55}
+@media(min-width:560px){#voting .ballot-overlay{align-items:center}#voting .ballot-workspace{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){#voting .ballot-workspace{animation:none}}
+
+
+/* 1.27 · Parliamentary dossier and procedural casework */
+#parliament .parliament-identity-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 16px 12px;padding:12px 14px;border:1px solid #d8c9b3;border-left:4px solid #a47c43;border-radius:8px;background:linear-gradient(110deg,#f8f4ed,#fff)}
+#parliament .parliament-identity-strip span{color:#4a5d70;font-size:11px;font-weight:800}
+#parliament .parliament-identity-strip b{color:#a17a43;font-size:8px;letter-spacing:1.3px}
+#parliament .parliament-record{padding:15px;border:1px solid #e0e4e8;border-left:4px solid #526c86;border-radius:10px;background:#fff;box-shadow:0 4px 14px #25384c0a}
+#parliament .parliament-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px;padding-top:10px;border-top:1px solid #edf0f2}
+#parliament .parliament-card-bottom span{color:#77818b;font-size:10px}
+#parliament .parliament-card-bottom button{border:1px solid #d9e0e7;border-radius:7px;padding:8px 10px;background:#f5f7f9;color:#314b64;font-size:10px;font-weight:800;white-space:nowrap}
+#parliament .parliament-card-bottom button b{padding-left:5px;font-size:15px}
+#parliament .workflow-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:10px}
+#parliament .workflow-track span{position:relative;padding:7px 2px;border-top:2px solid #e1e5e9;color:#9ba3aa;text-align:center;font-size:9px}
+#parliament .workflow-track span.reached{border-top-color:#56718c;color:#38536d;font-weight:800}
+#parliament .dossier-overlay{position:fixed;z-index:90;inset:0;display:flex;justify-content:center;align-items:flex-end;padding:10px;background:#0e1b2acc;backdrop-filter:blur(5px)}
+#parliament .dossier-sheet{width:min(100%,620px);max-height:94dvh;overflow:auto;padding:17px 17px calc(17px + env(safe-area-inset-bottom));border:1px solid #d9e0e6;border-radius:17px 17px 10px 10px;background:#f8f9fa;box-shadow:0 22px 70px #07132155;animation:dossierRise .22s ease-out}
+@keyframes dossierRise{from{transform:translateY(24px);opacity:.5}to{transform:translateY(0);opacity:1}}
+#parliament .dossier-topline{display:flex;justify-content:space-between;align-items:center;color:#92703f;font-size:10px;font-weight:900;letter-spacing:1px}
+#parliament .dossier-topline button{width:32px;height:32px;border:1px solid #dce2e7;border-radius:50%;background:#fff;color:#596675;font-size:21px}
+#parliament .dossier-ref{margin-top:12px;color:#9ca5ad;font-size:8px;letter-spacing:1.6px}
+#parliament .dossier-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+#parliament .dossier-heading>span{color:#9a7440;font-size:10px;font-weight:900}
+#parliament .dossier-sheet h2{margin:9px 0;color:#243b52;font-size:21px;line-height:1.5}
+#parliament .dossier-meta{display:grid;gap:4px;padding:10px 0;border-top:1px solid #e3e7ea;border-bottom:1px solid #e3e7ea;color:#7c8791;font-size:9px}
+#parliament .dossier-content{margin-top:14px;padding:14px;border:1px solid #e0e5e9;border-radius:9px;background:#fff}
+#parliament .dossier-content small,#parliament .dossier-decision small{color:#9a7440;font-size:9px;font-weight:900;letter-spacing:1px}
+#parliament .dossier-content p{margin:8px 0 0;color:#4e5d6b;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+#parliament .dossier-process{margin-top:16px;padding:14px;border:1px solid #e0e5e9;border-radius:9px;background:#fff}
+#parliament .dossier-section-title small{display:block;color:#9a7440;font-size:8px;letter-spacing:1.5px}
+#parliament .dossier-section-title b{display:block;margin-top:4px;color:#2e455c;font-size:14px}
+#parliament .dossier-timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:15px}
+#parliament .dossier-timeline-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+#parliament .dossier-timeline-step>span{display:grid;place-items:center;width:27px;height:27px;border:1px solid #d8dfe5;border-radius:50%;background:#f5f7f8;color:#9aa3aa;font-size:10px;font-weight:900}
+#parliament .dossier-timeline-step.done>span{border-color:#55728d;background:#55728d;color:#fff}
+#parliament .dossier-timeline-step.current>span{border:2px solid #a57d44;background:#fff;color:#8c6735}
+#parliament .dossier-timeline-step b{display:block;color:#506071;font-size:9px}
+#parliament .dossier-timeline-step small{display:block;margin-top:3px;color:#9aa3aa;font-size:8px;line-height:1.4}
+#parliament .dossier-decision{margin-top:12px;padding:13px;border-left:4px solid #a77e43;border-radius:7px;background:#f6f0e6}
+#parliament .dossier-decision p{margin:7px 0 0;color:#645744;font-size:11px;line-height:1.8;white-space:pre-wrap}
+#parliament .dossier-next-step{margin-top:14px;padding:15px;border:1px solid #d9e1e8;border-top:3px solid #526e89;border-radius:9px;background:#fff}
+#parliament .dossier-next-step>small{display:block;color:#9a7440;font-size:8px;font-weight:900;letter-spacing:1.4px}
+#parliament .dossier-next-step>b{display:block;margin-top:5px;color:#2d455d;font-size:14px}
+#parliament .dossier-next-step>p{color:#7a8590;font-size:10px;line-height:1.7}
+#parliament .dossier-next-step label{display:block;margin:12px 0 6px;color:#536476;font-size:10px;font-weight:800}
+#parliament .dossier-next-step textarea{width:100%;min-height:105px;padding:11px;border:1px solid #d8e0e7;border-radius:7px;background:#fbfcfd;font:inherit;font-size:11px;line-height:1.7;resize:vertical}
+#parliament .dossier-primary,#parliament .dossier-secondary{width:100%;margin-top:10px;padding:12px;border-radius:7px;font-size:11px;font-weight:900}
+#parliament .dossier-primary{border:1px solid #29445f;background:#29445f;color:#fff}
+#parliament .dossier-secondary{border:1px solid #d6dfe6;background:#f5f7f9;color:#4b6176}
+#parliament .dossier-decision-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+#parliament .dossier-decision-actions button{padding:11px 7px;border:1px solid #d4dce4;border-radius:7px;background:#edf2f6;color:#344e67;font-size:10px;font-weight:900}
+#parliament .dossier-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid #e0e5e9;color:#8d969e;font-size:8px}
+#parliament .dossier-footer button{border:0;background:transparent;color:#526d88;font-size:10px;font-weight:800}
+@media(min-width:600px){#parliament .dossier-overlay{align-items:center}#parliament .dossier-sheet{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){#parliament .dossier-sheet{animation:none}}
+
+
+/* 1.28 · Actual event history in parliamentary dossiers */
+#parliament .dossier-history{margin-top:12px;padding:14px;border:1px solid #e0e5e9;border-radius:9px;background:#fff}
+#parliament .dossier-history-item{position:relative;display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #edf0f2}
+#parliament .dossier-history-item:last-child{border-bottom:0}
+#parliament .dossier-history-dot{flex:none;width:9px;height:9px;margin:4px 0 0;border:2px solid #52708b;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #eaf0f4}
+#parliament .dossier-history-item b{display:block;color:#344d64;font-size:11px}
+#parliament .dossier-history-item small{display:block;margin-top:4px;color:#8a949e;font-size:9px}
+#parliament .dossier-history-empty{margin:10px 0 0;color:#8b949d;font-size:10px;line-height:1.7}
+#parliament .dossier-timeline-step .dossier-step-time{margin-top:5px;color:#697989;font-size:8px;line-height:1.35;overflow-wrap:anywhere}
+#parliament .dossier-timeline-step .dossier-step-actor{margin-top:3px;color:#9b835f;font-size:7px;line-height:1.3;overflow-wrap:anywhere}
+
+.meeting-process-note{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 14px;padding:12px 10px;background:#f2f0eb;border:1px solid #e5ded1;border-radius:10px;color:#52616a;font-size:9px}
+.meeting-process-note b{width:100%;font-size:11px;color:#344e5d;text-align:center;margin-bottom:3px}
+.meeting-process-note i{font-style:normal;color:#b38b4f}
+.meeting-stat-row-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.meeting-stat-row-four>div{padding:10px 3px}
+.meeting-stat-row-four b{font-size:18px}
+.meeting-form-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.meeting-form-heading small{font-size:9px;letter-spacing:1.3px;color:#a27d43}
+.meeting-form-heading h3{margin:3px 0}
+.meeting-form-heading>span{padding:5px 9px;border-radius:20px;background:#f2eee5;color:#866739;font-size:10px}
+.meeting-form-footnote{margin:12px 0;padding:10px 12px;background:#f7f5ef;border-left:3px solid #b28c50;border-radius:5px;color:#756c5d;font-size:10px;line-height:1.7}
+.meeting-stage-label{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
+.meeting-stage-label b{font-size:10px;color:#315b72}
+.meeting-stage-label span{font-size:9px;color:#9a9388}
+.meeting-workflow-track{display:flex;gap:3px;margin-top:7px;overflow:hidden}
+.meeting-workflow-track span{flex:1;min-width:0;padding:5px 2px;background:#f1f0ec;color:#aaa39a;border-radius:4px;text-align:center;font-size:7px;white-space:nowrap}
+.meeting-workflow-track span.done{background:#e4eee8;color:#46745a}
+.meeting-workflow-track span.current{background:#e7edf1;color:#315b72;font-weight:700;outline:1px solid #a7bbc7}
+.meeting-review-note{margin-top:8px;padding:8px 9px;background:#fbf5ea;border-radius:6px;color:#766348;font-size:9px;line-height:1.6;white-space:pre-wrap}
+.meeting-review-note b{display:block;margin-bottom:3px}
+.meeting-actions button.meeting-action-primary{background:#315b72;color:#fff;border-color:#315b72}
+@media(max-width:360px){.meeting-workflow-track span{font-size:6px;padding:5px 1px}.meeting-process-note{gap:4px}}
+
+.meeting-decision-overlay{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px;background:#14212dcc;backdrop-filter:blur(5px)}
+.meeting-decision-dialog{width:min(100%,430px);padding:22px;background:#fff;border:1px solid #d9d1c2;border-radius:16px;box-shadow:0 22px 70px #11182755}
+.meeting-decision-kicker{font-size:9px;letter-spacing:1.5px;color:#a27d43}
+.meeting-decision-dialog h3{margin:7px 0;color:#2d4e62;font-size:18px}
+.meeting-decision-dialog p{font-size:11px;line-height:1.7;color:#7a7b78}
+.meeting-decision-dialog label{display:block;margin:14px 0 6px;font-size:11px;color:#5e6d72}
+.meeting-decision-dialog textarea{width:100%;min-height:120px;padding:12px;border:1px solid #d7e0e2;border-radius:9px;font:inherit;font-size:12px;resize:vertical}
+.meeting-decision-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.meeting-decision-actions button{padding:9px 14px;border:1px solid #d7dddc;border-radius:8px;background:#f6f7f5;color:#52636a;font-size:11px}
+.meeting-decision-actions button.primary{background:#315b72;border-color:#315b72;color:#fff}
+
+
+/* Government task centre */
+.task-center-hero{position:relative;overflow:hidden;padding:25px 22px 24px;border-radius:22px;background:linear-gradient(135deg,#202f45,#34475f 62%,#5c3b38);color:#fff;margin-bottom:16px}
+.task-center-hero:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-60px;top:-65px;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 50px rgba(255,255,255,.025)}
+.task-center-hero .back{position:relative;z-index:1;color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+.task-center-hero .eyebrow{margin-top:18px;color:#d7c5a2;letter-spacing:.16em;font-size:10px}
+.task-center-hero h2{position:relative;z-index:1;margin:8px 0;font-size:26px;letter-spacing:.06em}
+.task-center-hero p{position:relative;z-index:1;color:rgba(255,255,255,.78);font-size:13px;line-height:1.8}
+.task-center-authority{position:relative;z-index:1;display:inline-flex;padding:7px 10px;border:1px solid rgba(255,255,255,.22);border-radius:8px;color:#eadfc9;font-size:11px}
+.task-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.task-stat-grid>div{padding:13px 8px;background:var(--panel,#fff);border:1px solid var(--line,#e6e6e6);border-radius:13px;text-align:center}
+.task-stat-grid b{display:block;font-size:22px;color:var(--ink,#27313d);font-variant-numeric:tabular-nums}
+.task-stat-grid span{display:block;margin-top:4px;font-size:11px;color:var(--muted,#7a8490)}
+.task-compose,.task-board{margin:14px 0;padding:18px}
+.task-compose-heading,.task-board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.task-compose-heading small,.task-board-head small{font-size:10px;letter-spacing:.13em;color:var(--muted,#7a8490)}
+.task-compose-heading h3,.task-board-head h3{margin:4px 0 0;font-size:18px}
+.task-compose-heading>span{padding:6px 9px;border-radius:8px;background:#f1eadf;color:#80643c;font-size:11px}
+.task-source-row{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.task-filter-row{display:flex;gap:7px;overflow-x:auto;padding:3px 0 13px}
+.task-filter-row button{flex:0 0 auto;padding:7px 12px;border:1px solid var(--line,#e6e6e6);border-radius:20px;background:transparent;color:var(--muted,#7a8490);font-size:12px}
+.task-filter-row button.active{background:#26374c;color:#fff;border-color:#26374c}
+.government-task-card{margin:12px 0;padding:15px;border:1px solid var(--line,#e6e6e6);border-radius:14px;background:var(--panel,#fff)}
+.government-task-card.is-overdue{border-color:#d7a6a0;background:linear-gradient(180deg,rgba(180,70,58,.045),transparent)}
+.government-task-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.government-task-card-head small{display:block;color:var(--muted,#7a8490);font-size:10px;line-height:1.5}
+.government-task-card-head h4{margin:5px 0;font-size:15px;line-height:1.5}
+.government-task-status{flex:0 0 auto;padding:5px 8px;border-radius:7px;background:#edf0f4;color:#536274;font-size:10px}
+.government-task-status.status-issued{background:#f4efdf;color:#826c3d}
+.government-task-status.status-accepted,.government-task-status.status-in_progress{background:#e7eef6;color:#42617f}
+.government-task-status.status-submitted_for_review{background:#f1e9dc;color:#85633c}
+.government-task-status.status-returned{background:#f8e9e6;color:#9a5147}
+.government-task-status.status-completed{background:#e7f0e9;color:#4d765a}
+.government-task-status.status-cancelled{background:#eee;color:#777}
+.government-task-meta{display:flex;flex-wrap:wrap;gap:7px 13px;margin:8px 0;color:var(--muted,#7a8490);font-size:11px}
+.government-task-card>p{margin:10px 0;color:var(--ink,#27313d);font-size:13px;line-height:1.75;white-space:pre-wrap}
+.task-progress-track{height:6px;overflow:hidden;border-radius:8px;background:#edf0f2}
+.task-progress-track span{display:block;height:100%;border-radius:8px;background:#607d72;transition:width .2s ease}
+.task-progress-caption{display:flex;justify-content:space-between;margin-top:5px;color:var(--muted,#7a8490);font-size:10px}
+.task-report-note,.task-return-note{margin-top:10px;padding:10px 12px;border-radius:9px;background:#f1f4f2;font-size:11px}
+.task-return-note{background:#fbefed;color:#874e46}
+.task-report-note p,.task-return-note p{margin:4px 0 0;line-height:1.6;white-space:pre-wrap}
+.government-task-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.government-task-actions button{padding:7px 10px;border:1px solid var(--line,#ddd);border-radius:8px;background:transparent;color:var(--ink,#27313d);font-size:11px}
+.government-task-actions button.task-action-primary{background:#293b50;border-color:#293b50;color:#fff}
+.government-task-actions button.task-action-danger{color:#9b5148;border-color:#d9b4ae}
+.task-no-action{font-size:11px;color:var(--muted,#7a8490)}
+.task-overdue-label{color:#a44c43;font-size:11px}
+.government-task-summary{padding:7px 0;border-bottom:1px solid var(--line,#e6e6e6)}
+.department-board-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.department-board-heading h3{margin:0}
+.department-board-heading small{color:var(--muted,#7a8490);font-size:10px}
+.department-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line,#e6e6e6)}
+.department-row>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.department-row b{font-size:13px}
+.department-row small{color:var(--muted,#7a8490);font-size:11px;line-height:1.55}
+.department-row button{flex:0 0 auto}
+@media(max-width:390px){.task-stat-grid{gap:5px}.task-stat-grid>div{padding:10px 4px}.task-stat-grid b{font-size:19px}.task-source-row{grid-template-columns:1fr}.government-task-card-head{flex-direction:column}}
+
+
+/* Verified government task dossiers */
+.task-dossier-overlay{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,27,36,.58);backdrop-filter:blur(5px)}
+.task-dossier-overlay[hidden]{display:none}
+.task-dossier-panel{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;border:1px solid #d8d4ca;border-radius:17px;background:var(--panel,#fff);box-shadow:0 22px 70px #07152155}
+.task-dossier-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 16px;background:linear-gradient(120deg,#203c4b,#365769);color:#f7f2e7}
+.task-dossier-header small,.task-dossier-history-heading small{font-size:9px;letter-spacing:1.4px;color:#d5bd8d}
+.task-dossier-header h3{margin:6px 0;font-size:19px}
+.task-dossier-header span{font-size:10px;color:#d4e0df}
+.task-dossier-close{width:34px;height:34px;border:1px solid #ffffff44;border-radius:50%;background:#ffffff12;color:#fff;font-size:23px}
+.task-dossier-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 20px;border-bottom:1px solid var(--line,#e6e6e6)}
+.task-dossier-summary>div{min-width:0;padding:9px 10px;border-radius:8px;background:var(--soft,#f5f6f4)}
+.task-dossier-summary span{display:block;color:var(--muted,#7a8490);font-size:10px}
+.task-dossier-summary b{display:block;margin-top:4px;color:var(--ink,#27313d);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.task-dossier-summary p{margin:5px 0 0;color:var(--ink,#27313d);font-size:11px;line-height:1.7;white-space:pre-wrap}
+.task-dossier-summary .task-dossier-wide{grid-column:1/-1}
+.task-dossier-history-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 20px 9px}
+.task-dossier-history-heading h4{margin:4px 0 0;color:var(--ink,#27313d);font-size:15px}
+.task-dossier-history-heading>span{color:var(--muted,#7a8490);font-size:9px}
+.task-dossier-history{padding:4px 20px 12px}
+.task-history-event{position:relative;display:flex;gap:12px;padding:10px 0 14px}
+.task-history-event:not(:last-child):before{content:"";position:absolute;left:5px;top:20px;bottom:-4px;width:1px;background:#d9d4c8}
+.task-history-node{z-index:1;flex:0 0 11px;width:11px;height:11px;margin-top:3px;border:2px solid #b8955d;border-radius:50%;background:var(--panel,#fff)}
+.task-history-content{min-width:0;flex:1}
+.task-history-content>div{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.task-history-content b{color:#315363;font-size:11px}
+.task-history-content time{color:var(--muted,#7a8490);font-size:9px;text-align:right}
+.task-history-content p{margin:6px 0;color:var(--ink,#27313d);font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.task-history-content small{color:var(--muted,#7a8490);font-size:9px}
+.task-dossier-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 20px;border-top:1px solid var(--line,#e6e6e6);color:var(--muted,#7a8490);font-size:9px}
+.task-dossier-footer button{padding:8px 13px;border:1px solid var(--line,#ddd);border-radius:8px;background:var(--soft,#f6f6f3);color:var(--ink,#27313d);font-size:10px}
+.task-dossier-open{border-color:#cdbd9c!important;color:#80653d!important}
+@media(max-width:520px){.task-dossier-overlay{padding:8px}.task-dossier-panel{max-height:94vh}.task-dossier-summary{padding:12px;gap:7px}.task-dossier-header,.task-dossier-history-heading,.task-dossier-history,.task-dossier-footer{padding-left:13px;padding-right:13px}.task-history-content>div{flex-direction:column;gap:3px}.task-history-content time{text-align:left}}
+
+
+/* Presidential approval inbox */
+.executive-approval-card{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:9px 0;padding:13px;border:1px solid var(--line,#e6e6e6);border-left:3px solid #b08d54;border-radius:11px;background:var(--panel,#fff)}
+.executive-approval-card>div:first-child{min-width:0;flex:1}
+.executive-approval-card b{display:block;color:var(--ink,#27313d);font-size:12px;line-height:1.5}
+.executive-approval-card small{display:block;margin-top:4px;color:var(--muted,#7a8490);font-size:10px;line-height:1.6}
+.executive-approval-card p{margin:8px 0 0;color:var(--ink,#27313d);font-size:11px;line-height:1.65;white-space:pre-wrap}
+.executive-approval-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:0 0 auto}
+.executive-approval-actions button{padding:7px 9px;border:1px solid var(--line,#ddd);border-radius:7px;background:transparent;color:var(--ink,#27313d);font-size:10px}
+.executive-approval-actions button.approve{border-color:#2f5667;background:#2f5667;color:#fff}
+@media(max-width:560px){.executive-approval-card{flex-direction:column}.executive-approval-actions{justify-content:flex-start}}
+

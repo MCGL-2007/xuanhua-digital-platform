@@ -1,0 +1,11 @@
+<resources>
+<style name="XuanhuaTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+<item name="android:fontFamily">sans</item>
+<item name="android:colorAccent">#8D1D28</item>
+<item name="android:windowLightStatusBar">false</item>
+<item name="android:statusBarColor">#64151E</item>
+<item name="android:navigationBarColor">#350912</item>
+<item name="android:windowBackground">@drawable/xh_splash_background</item>
+<item name="android:windowActionModeOverlay">true</item>
+</style>
+</resources>
