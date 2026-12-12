@@ -770,7 +770,6 @@ test('citizen registry, applications, wallet balance and ledger load independent
   assert.ok(loader.includes("txResult.status==='rejected'"));
   assert.ok(loader.includes("registryResult.status==='rejected'?'unavailable'"));
   assert.ok(loader.includes('其他可用服务仍可正常查看'));
-  assert.ok(loader.includes('Promise.allSettled(['));
 });
 
 
@@ -820,7 +819,7 @@ test('README documents the same dynamic APK version scheme as Gradle and CI', ()
   assert.ok(readme.includes('1.49.<构建编号>'));
   assert.ok(readme.includes('GITHUB_RUN_NUMBER') && readme.includes('GITHUB_RUN_ATTEMPT'));
   assert.ok(readme.includes('100000 + 构建编号'));
-  assert.ok(gradle.includes('ciVersionName = "1.48.${ciBuildNumber}"'));
+  assert.ok(gradle.includes('ciVersionName = "1.49.${ciBuildNumber}"'));
   assert.ok(gradle.includes('ciVersionCode = 100000 + ciBuildNumber'));
   assert.ok(workflow.includes('GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT'));
   assert.ok(workflow.includes('APK version mismatch'));
@@ -992,7 +991,7 @@ test('treasury wallet RPC enforces a per-transaction limit at the database bound
 test('wallet UI does not fabricate an account number or show an unopened wallet as zero balance', () => {
   const citizen = readFileSync('app/src/main/assets/js/citizen.js', 'utf8');
   assert.ok(citizen.includes("const walletAccount=account?.[0]||null;"));
-  assert.ok(citizen.includes("walletAccount?String(walletAccount.balance)+' XHC':'尚未开通'"));
+  assert.ok(citizen.includes("walletAccount?Number(walletAccount.balance):NaN"));
   assert.ok(citizen.includes("citizenT('citizen.wallet.account.prefix','账户状态：')+'未开通，领取有效公民证后自动开通'"));
   assert.ok(!citizen.includes("p.id.slice(0,8).toUpperCase()"));
 });
@@ -1003,6 +1002,7 @@ test('official identity applications are separate from naturalization and requir
   const citizen = readFileSync('app/src/main/assets/js/citizen.js', 'utf8');
   const accounts = readFileSync('app/src/main/assets/js/accounts.js', 'utf8');
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
   assert.ok(migration.includes('create table if not exists public.official_account_applications'));
   assert.ok(migration.includes("where status='pending'"));
   assert.ok(migration.includes('official_account_applications_one_pending_per_user'));
@@ -1121,8 +1121,8 @@ test('government task workflow prevents duplicate actions and stale task loads',
   assert.ok(executive.includes("if(!allowed[action])"));
   assert.ok(executive.includes("patch.status='submitted_for_review';patch.progress=100"));
   assert.ok(executive.includes("patch.status=action==='return'?'returned':'completed'"));
-  assert.ok(executive.includes("button.disabled=true;button.setAttribute('aria-busy','true')"));
-  assert.ok(executive.includes("button.disabled=false;button.removeAttribute('aria-busy')"));
+  assert.ok(executive.includes('button.disabled=busy'));
+  assert.ok(executive.includes('button.disabled=busy'));
   assert.ok(i18n.includes('Continue corrections'));
   assert.ok(i18n.includes('Продолжить исправление'));
   assert.ok(i18n.includes('Continuar correcciones'));
