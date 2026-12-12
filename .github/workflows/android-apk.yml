@@ -25,6 +25,12 @@ jobs:
           node --test tests/*.test.mjs
           node scripts/project-checks.mjs
 
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Load and validate original JKS signing key
         shell: bash
         env:
@@ -155,12 +161,6 @@ jobs:
               raise SystemExit("Cloud audit logging implementation is missing")
           print(f"Validated {len(articles)} constitutional articles and cloud voting UI")
           PY
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
 
       - name: Locate Android SDK manager
         shell: bash
