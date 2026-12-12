@@ -1,5 +1,6 @@
 name: Build Android APK
 
+# Re-run Android signing validation after Actions signing secrets were corrected.
 on:
   push:
     branches: [ "main", "ios-capacitor-foundation" ]
@@ -42,8 +43,6 @@ jobs:
           set -euo pipefail
           SIGN_DIR="$RUNNER_TEMP/xuanhua-signing"
           mkdir -p "$SIGN_DIR"
-          # The original signing file is Base64 of a JKS keystore.
-          # It is not a ZIP archive or a PKCS12 file. Keep all signing material in Actions secrets.
           if [ -z "$XUANHUA_SIGNING_BUNDLE" ]; then
             echo "::error::Missing Actions secret XUANHUA_SIGNING_BUNDLE."
             exit 1
@@ -54,49 +53,40 @@ jobs:
             exit 1
           fi
           if [ -z "$XUANHUA_KEYSTORE_PASSWORD" ] || [ -z "$XUANHUA_KEY_ALIAS" ] || [ -z "$XUANHUA_KEY_PASSWORD" ]; then
-            echo "::error::Missing one or more signing credentials. Configure XUANHUA_KEYSTORE_PASSWORD, XUANHUA_KEY_ALIAS, and XUANHUA_KEY_PASSWORD in Actions secrets. Do not paste credentials into source files or chat."
+            echo "::error::Missing one or more signing credentials. Configure the required Actions secrets."
             exit 1
           fi
           echo "::add-mask::$XUANHUA_KEYSTORE_PASSWORD"
           echo "::add-mask::$XUANHUA_KEY_PASSWORD"
-                    # The original JKS signing key is validated with its configured store password.
           if [ "$XUANHUA_KEYSTORE_PASSWORD" != "$XUANHUA_KEY_PASSWORD" ]; then
-            echo "::error::The configured JKS store password and key password do not match. Check both against the original credentials file."
+            echo "::error::The configured JKS store password and key password do not match."
             exit 1
           fi
-
-          # Validate the keystore first, then verify the expected private-key alias.
           KEYTOOL="$JAVA_HOME/bin/keytool"
-          if [ ! -x "$KEYTOOL" ]; then
-            echo "::error::Java keytool executable was not found at JAVA_HOME."
-            exit 1
-          fi
           if ! "$KEYTOOL" -list -storetype JKS -keystore "$SIGN_DIR/xuanhua-upload-key.jks" -storepass "$XUANHUA_KEYSTORE_PASSWORD" > "$SIGN_DIR/keystore-list.txt" 2> "$SIGN_DIR/keystore-error.txt"; then
             echo "Decoded signing bundle size: $(stat -c%s "$SIGN_DIR/xuanhua-upload-key.jks") bytes"
             echo -n "Decoded signing bundle magic: "
             od -An -tx1 -N4 "$SIGN_DIR/xuanhua-upload-key.jks"
             echo "Java keytool stderr (no credential values):"
             sed -E 's/(password|storepass)[^ ]*/\\1 [redacted]/Ig' "$SIGN_DIR/keystore-error.txt"
-            echo "Java keytool stdout (first 30 lines; no credential values):"
+            echo "Java keytool stdout (first 30 lines):"
             sed -n '1,30p' "$SIGN_DIR/keystore-list.txt"
-            echo "Java keytool executable: $KEYTOOL"
-            "$JAVA_HOME/bin/java" -version
             if grep -Eqi 'password was incorrect|keystore was tampered|failed to decrypt' "$SIGN_DIR/keystore-error.txt"; then
-              echo "::error::The signing bundle decoded, but the original JKS keystore password was rejected. Check XUANHUA_KEYSTORE_PASSWORD against the original credentials file."
+              echo "::error::The JKS password was rejected. Check the Actions secret against the original credentials file."
             else
-              echo "::error::The signing bundle decoded, but Java could not read it as a JKS keystore. The original file may have been pasted incompletely or is not the expected keystore."
+              echo "::error::Java could not read the decoded signing bundle as the expected JKS keystore."
             fi
             exit 1
           fi
           if ! grep -Fq "$XUANHUA_KEY_ALIAS" "$SIGN_DIR/keystore-list.txt"; then
-            echo "::error::The JKS keystore opened, but the configured key alias was not found. Check XUANHUA_KEY_ALIAS against the original credentials file."
+            echo "::error::The configured key alias was not found in the JKS keystore."
             exit 1
           fi
-          if ! "$JAVA_HOME/bin/keytool" -list -v -storetype JKS -keystore "$SIGN_DIR/xuanhua-upload-key.jks" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS" 2>/dev/null | grep -q 'PrivateKeyEntry'; then
-            echo "::error::The configured alias exists, but it does not contain a private signing key."
+          if ! "$KEYTOOL" -list -v -storetype JKS -keystore "$SIGN_DIR/xuanhua-upload-key.jks" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS" 2>/dev/null | grep -q 'PrivateKeyEntry'; then
+            echo "::error::The configured alias does not contain a private signing key."
             exit 1
           fi
-                    echo "XUANHUA_KEYSTORE_FILE=$SIGN_DIR/xuanhua-upload-key.jks" >> "$GITHUB_ENV"
+          echo "XUANHUA_KEYSTORE_FILE=$SIGN_DIR/xuanhua-upload-key.jks" >> "$GITHUB_ENV"
           echo "XUANHUA_KEYSTORE_PASSWORD=$XUANHUA_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "XUANHUA_KEY_ALIAS=$XUANHUA_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "XUANHUA_KEY_PASSWORD=$XUANHUA_KEY_PASSWORD" >> "$GITHUB_ENV"
@@ -117,7 +107,7 @@ jobs:
           from pathlib import Path
           root = Path("app/src/main/assets")
           html = (root / "index.html").read_text(encoding="utf-8")
-          names = re.findall(r'<script\s+src="js/([^"]+\.js)"></script>', html)
+          names = re.findall(r'<script\\s+src="js/([^"]+\\.js)"></script>', html)
           if not names:
               raise SystemExit("No external JavaScript modules found")
           sources = []
@@ -126,7 +116,7 @@ jobs:
               if not path.is_file():
                   raise SystemExit(f"Missing JavaScript module: {name}")
               sources.append(path.read_text(encoding="utf-8"))
-          Path("/tmp/xuanhua-modules.js").write_text("\n".join(sources), encoding="utf-8")
+          Path("/tmp/xuanhua-modules.js").write_text("\\n".join(sources), encoding="utf-8")
           PY
           node --check /tmp/xuanhua-modules.js
 
@@ -144,7 +134,7 @@ jobs:
           if len(set(nums)) != len(nums) or any(not n for n in nums):
               raise SystemExit("Constitution article numbers are missing or duplicated")
           raw = json.dumps(data, ensure_ascii=False)
-          if re.search(r"<PARSED TEXT FOR PAGE:\s*\d+\s*/\s*\d+\s*>", raw, re.I) or "PARSED TEXT OF PAGE" in raw:
+          if re.search(r"<PARSED TEXT FOR PAGE:\\s*\\d+\\s*/\\s*\\d+\\s*>", raw, re.I) or "PARSED TEXT OF PAGE" in raw:
               raise SystemExit("PDF page-conversion markers remain in constitution data")
           symbols = Path("app/src/main/assets/symbols")
           required_symbols = ["national-flag.webp", "national-emblem.webp", "president-flag.webp", "organization-chart.webp"]
@@ -154,7 +144,7 @@ jobs:
           html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
           modules = sorted(Path("app/src/main/assets/js").glob("*.js"))
           app_source = html + "\\n" + "\\n".join(path.read_text(encoding="utf-8") for path in modules)
-          if re.search(r"(?<!xh)\bconfirm\s*\(", app_source) or re.search(r"(?<!xh)\bprompt\s*\(", app_source):
+          if re.search(r"(?<!xh)\\bconfirm\\s*\\(", app_source) or re.search(r"(?<!xh)\\bprompt\\s*\\(", app_source):
               raise SystemExit("Native browser confirm/prompt calls remain")
           if "xh_poll_topics" not in app_source or "xh_poll_ballots" not in app_source:
               raise SystemExit("Cloud voting endpoints are missing")
@@ -175,16 +165,9 @@ jobs:
         shell: bash
         run: |
           SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
-          if [ -z "$SDKMANAGER" ]; then
-            echo "::error::Android SDK manager was not found on the GitHub runner."
-            exit 1
-          fi
-          if [ ! -x "$SDKMANAGER" ]; then
-            echo "::error::Android SDK manager exists but is not executable: $SDKMANAGER"
-            exit 1
-          fi
+          if [ -z "$SDKMANAGER" ]; then echo "::error::Android SDK manager was not found."; exit 1; fi
+          if [ ! -x "$SDKMANAGER" ]; then echo "::error::Android SDK manager is not executable."; exit 1; fi
           echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
-          echo "Using Android SDK manager at $SDKMANAGER"
 
       - name: Install Android SDK packages
         shell: bash
@@ -192,7 +175,7 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools"
 
-      - name: Set up Gradle 9.6.0 (minimum compatible with AGP 9.4)
+      - name: Set up Gradle 9.6.0
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
@@ -229,14 +212,11 @@ jobs:
           APK=app/build/outputs/apk/release/app-release.apk
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
           BADGING="$("$AAPT" dump badging "$APK")"
-          ACTUAL_VERSION="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.* versionName='\\([^']*\\)'.*/\\1/p")"
-          ACTUAL_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.* versionCode='\\([^']*\\)'.*/\\1/p")"
+          ACTUAL_VERSION="$(printf '%s\\n' "$BADGING" | sed -n "s/^package:.* versionName='\\\\([^']*\\\\)'.*/\\\\1/p")"
+          ACTUAL_CODE="$(printf '%s\\n' "$BADGING" | sed -n "s/^package:.* versionCode='\\\\([^']*\\\\)'.*/\\\\1/p")"
           VERSION="1.49.${XH_BUILD_NUMBER}"
           EXPECTED_CODE="$((100000 + XH_BUILD_NUMBER))"
-          if [ "$ACTUAL_VERSION" != "$VERSION" ] || [ "$ACTUAL_CODE" != "$EXPECTED_CODE" ]; then
-            echo "::error::APK version mismatch: expected $VERSION ($EXPECTED_CODE), found $ACTUAL_VERSION ($ACTUAL_CODE)."
-            exit 1
-          fi
+          if [ "$ACTUAL_VERSION" != "$VERSION" ] || [ "$ACTUAL_CODE" != "$EXPECTED_CODE" ]; then echo "::error::APK version mismatch."; exit 1; fi
           SHA="$(sha256sum "$APK" | awk '{print $1}')"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "version_code=$ACTUAL_CODE" >> "$GITHUB_OUTPUT"
@@ -247,33 +227,17 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-            echo "::warning::Missing SUPABASE_SERVICE_ROLE_KEY. APK will be built, but public in-app update publication is skipped."
-            exit 0
-          fi
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then echo "::warning::Missing SUPABASE_SERVICE_ROLE_KEY. Public in-app update publication is skipped."; exit 0; fi
           VERSION="${{ steps.release_meta.outputs.version }}"
           SHA="${{ steps.release_meta.outputs.sha }}"
           APK="app/build/outputs/apk/release/app-release.apk"
           SIZE="$(stat -c%s "$APK")"
           APK_NAME="xuanhua-${VERSION}.apk"
           BASE="https://ibrqaasjhcqduyrucmpj.supabase.co/storage/v1"
-          curl --fail --silent --show-error --retry 3 \
-            -X POST "$BASE/object/xuanhua-app-updates/$APK_NAME" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Content-Type: application/vnd.android.package-archive" \
-            -H "x-upsert: true" \
-            --data-binary "@$APK"
+          curl --fail --silent --show-error --retry 3 -X POST "$BASE/object/xuanhua-app-updates/$APK_NAME" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: application/vnd.android.package-archive" -H "x-upsert: true" --data-binary "@$APK"
           APK_URL="https://ibrqaasjhcqduyrucmpj.supabase.co/storage/v1/object/public/xuanhua-app-updates/$APK_NAME"
           jq -n --arg version "$VERSION" --arg url "$APK_URL" --arg sha "$SHA" --argjson size "$SIZE" --arg notes "玄华数字政务平台 $VERSION。修复国家门户顶部对称排版、统计卡片显示及应用内更新分发。" '{version:$version,apk_url:$url,sha256:$sha,size:$size,notes:$notes}' > latest.json
-          curl --fail --silent --show-error --retry 3 \
-            -X POST "$BASE/object/xuanhua-app-updates/latest.json" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Content-Type: application/json" \
-            -H "x-upsert: true" \
-            --data-binary @latest.json
-          echo "Published $APK_NAME and latest.json to the public update bucket."
+          curl --fail --silent --show-error --retry 3 -X POST "$BASE/object/xuanhua-app-updates/latest.json" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: application/json" -H "x-upsert: true" --data-binary @latest.json
 
       - name: Publish signed APK as the in-app update release
         uses: softprops/action-gh-release@v2
@@ -286,8 +250,6 @@ jobs:
           files: app/build/outputs/apk/release/app-release.apk
           body: |
             玄华数字政务平台 Android 正式签名安装包。
-
-            更新内容请查看本次提交记录。
             SHA-256: ${{ steps.release_meta.outputs.sha }}
 
       - name: Upload APK
