@@ -25,7 +25,7 @@ jobs:
           node --test tests/*.test.mjs
           node scripts/project-checks.mjs
 
-      - name: Load and validate original PKCS12 signing key
+      - name: Load and validate original JKS signing key
         shell: bash
         env:
           XUANHUA_SIGNING_BUNDLE: ${{ secrets.XUANHUA_SIGNING_BUNDLE }}
@@ -43,8 +43,8 @@ jobs:
             exit 1
           fi
           printf '%s' "$XUANHUA_SIGNING_BUNDLE" | tr -d '\r\n ' | base64 --decode > "$SIGN_DIR/xuanhua-upload-key.jks"
-          if [ ! -s "$SIGN_DIR/xuanhua-upload-key.p12" ]; then
-            echo "::error::Decoded PKCS12 keystore is empty."
+          if [ ! -s "$SIGN_DIR/xuanhua-upload-key.jks" ]; then
+            echo "::error::Decoded JKS keystore is empty."
             exit 1
           fi
           if [ -z "$XUANHUA_KEYSTORE_PASSWORD" ] || [ -z "$XUANHUA_KEY_ALIAS" ] || [ -z "$XUANHUA_KEY_PASSWORD" ]; then
@@ -60,9 +60,9 @@ jobs:
           fi
 
           # Validate the keystore first, then verify the expected private-key alias.
-          if ! keytool -list -storetype JKS -keystore "$SIGN_DIR/xuanhua-upload-key.p12" -storepass "$XUANHUA_KEYSTORE_PASSWORD" > "$SIGN_DIR/keystore-list.txt" 2> "$SIGN_DIR/keystore-error.txt"; then
+          if ! keytool -list -storetype JKS -keystore "$SIGN_DIR/xuanhua-upload-key.jks" -storepass "$XUANHUA_KEYSTORE_PASSWORD" > "$SIGN_DIR/keystore-list.txt" 2> "$SIGN_DIR/keystore-error.txt"; then
             if grep -Eqi 'password was incorrect|keystore was tampered|failed to decrypt' "$SIGN_DIR/keystore-error.txt"; then
-              echo "::error::The signing bundle decoded, but the original PKCS12 keystore password was rejected. Check XUANHUA_KEYSTORE_PASSWORD against the original credentials file."
+              echo "::error::The signing bundle decoded, but the original JKS keystore password was rejected. Check XUANHUA_KEYSTORE_PASSWORD against the original credentials file."
             else
               echo "::error::The signing bundle decoded, but Java could not read it as a JKS keystore. The original file may have been pasted incompletely or is not the expected keystore."
             fi
@@ -72,11 +72,11 @@ jobs:
             echo "::error::The JKS keystore opened, but the configured key alias was not found. Check XUANHUA_KEY_ALIAS against the original credentials file."
             exit 1
           fi
-          if ! keytool -list -v -storetype PKCS12 -keystore "$SIGN_DIR/xuanhua-upload-key.p12" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS" 2>/dev/null | grep -q 'PrivateKeyEntry'; then
+          if ! keytool -list -v -storetype JKS -keystore "$SIGN_DIR/xuanhua-upload-key.jks" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS" 2>/dev/null | grep -q 'PrivateKeyEntry'; then
             echo "::error::The configured alias exists, but it does not contain a private signing key."
             exit 1
           fi
-                    echo "XUANHUA_KEYSTORE_FILE=$SIGN_DIR/xuanhua-upload-key.p12" >> "$GITHUB_ENV"
+                    echo "XUANHUA_KEYSTORE_FILE=$SIGN_DIR/xuanhua-upload-key.jks" >> "$GITHUB_ENV"
           echo "XUANHUA_KEYSTORE_PASSWORD=$XUANHUA_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "XUANHUA_KEY_ALIAS=$XUANHUA_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "XUANHUA_KEY_PASSWORD=$XUANHUA_KEY_PASSWORD" >> "$GITHUB_ENV"
