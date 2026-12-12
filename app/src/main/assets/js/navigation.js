@@ -1,7 +1,15 @@
 /* 玄华数字政务平台：按业务域拆分的经典脚本模块。 */
 function filterHomeServices(group,button){
- document.querySelectorAll('.home-service-tabs button').forEach(b=>b.classList.toggle('active',b===button));
- document.querySelectorAll('.home-service-group').forEach(section=>{section.hidden=group!=='all'&&section.dataset.serviceGroup!==group});
+ document.querySelectorAll('.home-service-tabs button').forEach(b=>{
+  const active=b===button;
+  b.classList.toggle('active',active);
+  b.setAttribute('aria-pressed',active?'true':'false');
+ });
+ document.querySelectorAll('.home-service-group').forEach(section=>{
+  const visible=group==='all'||section.dataset.serviceGroup===group;
+  section.hidden=!visible;
+  section.open=visible;
+ });
  document.querySelectorAll('.home-grid .home-item').forEach(item=>{item.hidden=false});
 }
 const PAGE_CONTEXT={workbench:['国家工作台','个人待办、会议动态、政务提醒与常用工作入口','个人工作台'],citizenId:['公民证与户籍登记','身份资料、入籍申请、审核进度与签发记录','公民服务'],wallet:['国币钱包与国库','个人模拟账户、收支流水与国库管理记录','公民服务'],governmentTasks:['政务任务中心','任务下达、部门承办、进度报告与结果验收','政务工作'],searchCenter:['国家统一检索中心','跨类别检索法律、公文、公告、机构和本人授权档案','国家信息服务'],caseCenter:['个人事务中心','集中追踪个人申请、反馈、议会事项与账户记录','个人工作台'],citizen:['公民服务','个人账户、资料与服务事项','个人服务'],institutions:['国家机构','机构名录、上下级关系与职责档案','国家事务'],symbols:['国家象征','国家标识、礼仪与正式图样','国家事务'],laws:['法律法规','制度依据、法律文本与修订记录','国家事务'],election:['选举事务','选区、候选人与选举程序','国家事务'],notices:['政务公告','国家公告、通知与政策发布','政务工作'],officialDocs:['国家公文','总统令、决议、通报与正式文件','政务工作'],parliament:['议会事务','议案审议、会议安排与表决','政务工作'],audit:['操作日志','管理操作记录与审计追踪','政务工作'],feedback:['监督反馈','意见提交、受理与办理进度','公民服务'],files:['国家文件中心','私有云文件、档案分类与跨设备访问','档案管理'],admin:['人员与内容管理','账户、角色、权限和内容维护','系统管理'],planner:['日程与任务中心','会议日程、个人待办和工作提醒','个人工作台'],community:['公民议事广场','公开讨论、评论与互动','公民服务'],notifications:['消息通知','账户消息、公告提醒与办理反馈','个人工作台'],presidentOffice:['总统工作台','国家运行概况、工作督办与重点事项','政务工作'],cabinet:['部长会议','行政部门议程与跨部门协同','政务工作'],meetings:['会议中心','会议安排、参会信息与会议纪要','政务工作'],voting:['模拟表决厅','议题投票、统计与表决记录','议会事务'],archive:['国家档案馆','按机构、类别和时间查阅国家档案','档案管理'],communications:['机构内部通讯','部门消息、工作联系与协同记录','政务工作'],documentStudio:['国家公文拟稿室','模板编排、版式预览与云端草稿管理','政务工作'],institutionWorkspace:['机构工作台','本机构档案、下辖单位与政务协作入口','机构工作台']};
@@ -109,10 +117,10 @@ async function renderWorkbench(force){
  const updated=document.getElementById('workbenchUpdated');if(updated)updated.textContent='更新于 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
 }
 
-function renderHomeStats(){
+async function renderHomeStats(){
  const d=xhData(),set=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n};
  set('statNotices',(d.notices||[]).length);set('statLaws',(d.laws||[]).length);set('statInstitutions',(d.institutions||[]).length);
- try{set('statFiles',JSON.parse(NativeBridge.listImportedFiles()).length)}catch(_){set('statFiles','—')}
+ try{const localFiles=await XHPlatform.listImportedFiles();set('statFiles',localFiles.length)}catch(_){set('statFiles','—')}
 }
 async function refreshPlatformData(){
  const button=document.getElementById('cloudRefreshButton'),status=document.getElementById('cloudSyncStatus');
@@ -128,15 +136,59 @@ async function refreshPlatformData(){
 window.addEventListener('load',async()=>{refreshAccounts();renderHomeStats();['notices','laws','institutions','election'].forEach(renderManaged);const status=document.getElementById('cloudSyncStatus');if(status)status.textContent='正在连接玄华云端…';if(xhSession()?.access_token){try{await xhLoadProfile();refreshAccounts();if(canEditMasterData())await ensureBundledSymbolsCloud()}catch(e){safeSet('xh_cloud_session',null);safeSet('xh_cloud_profile',null);refreshAccounts()}}try{await xhLoadCloudContent();const stamp=new Date().toLocaleString();safeSet('xh_last_cloud_sync',stamp);if(status)status.textContent='云端连接正常 · '+stamp;if(xhProfile())syncPlannerCloud()}catch(e){console.warn('Public cloud content unavailable',e);if(status)status.textContent='云端暂不可用 · 显示本机缓存'}});
 
 /* 首页交互统一委托：避免静态页面散落内联事件。 */
+/* 首页即时检索只查本机公开目录；完整检索再进入统一检索中心读取云端数据。 */
+function homeSearchText(key,fallback){return window.xhT?window.xhT(key,fallback):fallback}
+function searchPortal(value){
+ const box=document.getElementById('portalSearchResults');
+ if(!box)return;
+ const term=String(value??'').trim();
+ if(!term){box.innerHTML='';box.hidden=true;return}
+ if(term.length>120){box.innerHTML='<div class="home-search-empty">'+escapeText(homeSearchText('home.search.tooLong','关键词过长，请缩短后重试。'))+'</div>';box.hidden=false;return}
+ const needle=term.toLocaleLowerCase(),d=xhData();
+ const sources=[
+  {key:'institutions',label:homeSearchText('home.search.category.institutions','国家机构'),page:'institutions'},
+  {key:'laws',label:homeSearchText('home.search.category.laws','法律法规'),page:'laws'},
+  {key:'official_docs',label:homeSearchText('home.search.category.documents','国家公文'),page:'officialDocs'},
+  {key:'notices',label:homeSearchText('home.search.category.notices','政务公告'),page:'notices'},
+  {key:'election',label:homeSearchText('home.search.category.elections','选举资料'),page:'election'}
+ ];
+ const matches=[];
+ sources.forEach(source=>(Array.isArray(d[source.key])?d[source.key]:[]).forEach(item=>{
+  const title=String(item.title||item.name||'未命名记录');
+  const body=String(item.body||item.description||'');
+  if((title+' '+body).toLocaleLowerCase().includes(needle)){
+   matches.push({title,body,label:source.label,page:source.page});
+  }
+ }));
+ const rows=matches.slice(0,5);
+ box.innerHTML=rows.map(item=>'<button type="button" class="home-search-result" data-home-page="'+item.page+'"><span><b>'+escapeText(item.title)+'</b><small>'+escapeText(item.label)+' · '+escapeText(item.body.slice(0,76))+'</small></span><i>›</i></button>').join('')
+  +'<button type="button" class="home-search-more" data-home-search-more="true">'+escapeText(homeSearchText('home.search.full','进入全站检索中心，搜索云端及授权资料 ›'))+'</button>';
+ if(!rows.length)box.innerHTML='<div class="home-search-empty">'+escapeText(homeSearchText('home.search.noLocal','本机公开目录暂无匹配记录。可进入全站检索中心继续搜索云端资料。'))+'</div><button type="button" class="home-search-more" data-home-search-more="true">'+escapeText(homeSearchText('home.search.openFull','进入全站检索中心 ›'))+'</button>';
+ box.hidden=false;
+}
+function openHomeSearch(value){
+ const term=String(value??'').trim();
+ if(!term){const input=document.getElementById('portalSearch');input?.focus();return}
+ window.xhPendingGlobalSearch=term;
+ openPage('searchCenter');
+}
 document.addEventListener('click',event=>{
- const target=event.target.closest?.('[data-home-page],[data-home-filter],[data-home-search],[data-home-refresh]');
+ const target=event.target.closest?.('[data-home-page],[data-home-filter],[data-home-search],[data-home-refresh],[data-home-search-more]');
  if(!target||!target.closest('#home'))return;
  if(target.dataset.homePage){openPage(target.dataset.homePage);return;}
  if(target.dataset.homeFilter){filterHomeServices(target.dataset.homeFilter,target);return;}
- if(target.hasAttribute('data-home-search')){const input=document.getElementById('portalSearch');if(input)searchPortal(input.value);return;}
+ if(target.hasAttribute('data-home-search-more')){openHomeSearch(document.getElementById('portalSearch')?.value||'');return;}
+ if(target.hasAttribute('data-home-search')){openHomeSearch(document.getElementById('portalSearch')?.value||'');return;}
  if(target.hasAttribute('data-home-refresh'))refreshPlatformData();
 });
 document.addEventListener('input',event=>{
  const input=event.target;
  if(input?.matches?.('#home [data-home-search-input]'))searchPortal(input.value);
+});
+document.addEventListener('keydown',event=>{
+ const input=event.target;
+ if(event.key==='Enter'&&input?.matches?.('#home [data-home-search-input]')){
+  event.preventDefault();
+  openHomeSearch(input.value);
+ }
 });

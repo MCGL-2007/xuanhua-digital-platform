@@ -363,3 +363,63 @@
 .institution-node-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .institution-node-actions button{border:1px solid #e4d4c4;border-radius:8px;background:#fffaf4;color:#7e2630;padding:6px 9px;font-size:10px}
 
+/* Government task register cards */
+.government-task-card{background:var(--panel,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 5px 18px rgba(20,32,50,.045)}
+.government-task-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.government-task-card-title{min-width:0;flex:1}
+.government-task-card-title h4{margin:8px 0 0;font-size:1.02rem;line-height:1.45;overflow-wrap:anywhere}
+.task-status-pill,.task-priority-pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:.76rem;font-weight:650;white-space:nowrap;background:#f1f3f5;color:#475467}
+.task-status-pill.status-issued{background:#eef4ff;color:#2457a6}
+.task-status-pill.status-accepted,.task-status-pill.status-in_progress{background:#eaf5ff;color:#17618d}
+.task-status-pill.status-submitted_for_review{background:#fff4df;color:#8a5b0a}
+.task-status-pill.status-returned{background:#fff0ed;color:#a33d2c}
+.task-status-pill.status-completed{background:#eaf6ee;color:#267044}
+.task-status-pill.status-cancelled{background:#f1f1f1;color:#667085}
+.task-priority-pill.priority-urgent{background:#fff0ed;color:#a33d2c}
+.task-priority-pill.priority-high{background:#fff4df;color:#8a5b0a}
+.government-task-card-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;color:var(--muted,#667085);font-size:.83rem}
+.task-overdue{color:#b42318!important;font-weight:700}
+.government-task-progress{margin-top:14px}
+.government-task-progress>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:.82rem;color:var(--muted,#667085);margin-bottom:7px}
+.government-task-progress-track{height:7px;background:#edf0f3;border-radius:99px;overflow:hidden}
+.government-task-progress-track i{display:block;height:100%;background:var(--accent,#9d2525);border-radius:99px;max-width:100%}
+.task-card-note{margin:12px 0 0;padding:10px 12px;background:var(--surface-soft,#f7f8fa);border-radius:10px;color:var(--text-secondary,#475467);font-size:.85rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.government-task-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#e5e7eb)}
+.government-task-card-actions button{min-height:36px}
+.task-action-primary{background:var(--accent,#8e2020)!important;color:#fff!important}
+.task-action-danger{color:#a33d2c!important;border-color:#e7b8b0!important}
+.task-no-action{align-self:center;color:var(--muted,#667085);font-size:.8rem}
+@media(max-width:560px){.government-task-card{padding:13px;border-radius:13px}.government-task-card-top{gap:8px}.government-task-card-meta{display:grid;gap:6px}.government-task-card-actions{gap:7px}.government-task-card-actions button{flex:1 1 auto}}
+
+/* Department execution overview */
+.department-task-overview{margin:14px 0 18px;padding:16px;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--panel,#fff)}
+.department-task-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.department-task-overview-head small{display:block;color:var(--muted,#667085);font-size:.7rem;letter-spacing:.12em;font-weight:750}
+.department-task-overview-head h3{margin:4px 0 0;font-size:1.08rem}
+.department-task-live{padding:5px 9px;border-radius:999px;background:var(--surface-soft,#f5f6f8);color:var(--muted,#667085);font-size:.72rem;white-space:nowrap}
+.department-task-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.department-task-stat{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--surface-soft,#f8f9fb);min-width:0}
+.department-task-stat b{font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.department-task-stat span{font-size:.76rem;color:var(--muted,#667085)}
+.department-task-stat.stat-overdue b{color:#b42318}
+.department-task-stat.stat-review b{color:#9a6700}
+.department-task-list{margin-top:10px}
+.department-task-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line,#e5e7eb)}
+.department-task-row:last-child{border-bottom:0}
+.department-task-row-main{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.department-task-row-main>b{font-size:.9rem;line-height:1.4;overflow-wrap:anywhere}
+.department-task-row-main>small{font-size:.75rem;color:var(--muted,#667085);overflow-wrap:anywhere}
+.department-task-row-side{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.department-task-row-side>span{font-size:.82rem;font-weight:750;font-variant-numeric:tabular-nums}
+.department-task-row-side button{min-height:32px;padding:5px 10px}
+.department-task-scope-note{margin:10px 0 0;color:var(--muted,#667085);font-size:.72rem;line-height:1.5}
+@media(max-width:650px){.department-task-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.department-task-overview{padding:13px}.department-task-row{align-items:flex-start}.department-task-row-side{gap:6px}.department-task-row-side button{font-size:.76rem}}
+
+.task-filter-tools{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(130px,.8fr) minmax(150px,.9fr);gap:10px;margin:14px 0 12px}
+.task-filter-tools input,.task-filter-tools select{width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid var(--line,#d8dce2);border-radius:10px;background:var(--surface,#fff);color:var(--text,#20242a);font:inherit}
+.task-filter-tools input:focus,.task-filter-tools select:focus{outline:2px solid var(--accent,#9c2525);outline-offset:1px}
+@media(max-width:620px){.task-filter-tools{grid-template-columns:1fr 1fr}.task-filter-tools input{grid-column:1/-1}}
+
+.task-filter-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px;color:var(--muted,#68717d);font-size:13px}
+.task-filter-summary button{flex:0 0 auto;min-height:34px;padding:6px 12px}
+@media(max-width:420px){.task-filter-summary{align-items:flex-start;flex-direction:column}}

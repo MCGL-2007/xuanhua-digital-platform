@@ -23,7 +23,11 @@
   if(check)check.disabled=true;if(install)install.hidden=true;if(notes)notes.hidden=true;
   setStatus('正在连接玄华公开更新服务…');
   try{
-   const response=await fetch(MANIFEST_URL+'?t='+Date.now(),{headers:{'Accept':'application/json'},cache:'no-store'});
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+   let response;
+   try{
+    response=await fetch(MANIFEST_URL+'?t='+Date.now(),{headers:{'Accept':'application/json'},cache:'no-store',signal:controller.signal});
+   }finally{clearTimeout(timeout)}
    if(response.status===404)throw new Error('官方更新清单尚未发布，请稍后重试。');
    if(!response.ok)throw new Error('更新服务暂不可用（HTTP '+response.status+'）');
    const manifest=await response.json();
@@ -40,13 +44,15 @@
     if(install){install.textContent='下载并安装 '+version;install.hidden=false;install.dataset.mode='download'}
     setStatus('发现新版本 '+version+'，安装包约 '+(manifest.size?((Number(manifest.size)/1024/1024).toFixed(1)+' MB'):'大小以下载为准')+'。');
    }else{setStatus('当前已是最新版本（'+current+'）。')}
-  }catch(e){setStatus('检查更新失败：'+(e&&e.message?e.message:'网络连接异常'))}
+  }catch(e){setStatus('检查更新失败：'+(e?.name==='AbortError'?'连接超时（15秒），请检查网络后重试。':(e&&e.message?e.message:'网络连接异常')))}
   finally{if(check)check.disabled=false}
  }
  function startAppUpdate(){
   if(!native()){setStatus('当前设备不支持应用内更新。');return}
   if(!latest){setStatus('请先检查更新。');return}
-  const result=NativeBridge.startApkUpdate(latest.url,latest.sha,latest.version);
+  let result;
+  try{result=NativeBridge.startApkUpdate(latest.url,latest.sha,latest.version)}
+  catch(e){setStatus('无法启动系统下载：'+(e?.message||'原生更新接口异常'));return}
   if(String(result).startsWith('ERROR:')){setStatus('无法开始下载：'+String(result).slice(6));return}
   const install=el('appInstallUpdate');if(install)install.hidden=true;
   setStatus('已提交系统下载任务，下载可在后台继续。');setProgress(0,'正在准备下载…');
@@ -69,7 +75,7 @@
   }
   stopPolling();setStatus(state.reason||'收到无法识别的下载状态，已停止后台轮询。请重新检查更新。');
  }
- function installAppUpdate(){if(!native())return;const message=NativeBridge.installDownloadedApk();setStatus(message||'正在打开 Android 系统安装界面。')}
+ function installAppUpdate(){if(!native())return;try{const message=NativeBridge.installDownloadedApk();setStatus(message||'正在打开 Android 系统安装界面。')}catch(e){setStatus('无法打开系统安装界面：'+(e?.message||'原生安装接口异常'))}}
  function handleInstallClick(){const b=el('appInstallUpdate');if(!b)return;if(b.dataset.mode==='install')installAppUpdate();else startAppUpdate()}
  function init(){
   if(!native()){setStatus('请在玄华 Android App 中使用此功能。');return}

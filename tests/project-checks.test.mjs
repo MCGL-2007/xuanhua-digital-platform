@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import vm from 'node:vm';
 import { extractInlineScripts, findDuplicateIds, validateProject } from '../scripts/project-checks.mjs';
 
 function readAppSource() {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
   const dir = 'app/src/main/assets/js';
   const modules = readdirSync(dir).filter((name) => name.endsWith('.js')).sort();
   return html + '\n' + modules.map((name) => readFileSync(dir + '/' + name, 'utf8')).join('\n');
@@ -647,8 +649,8 @@ test('home portal follows the reference hierarchy and keeps citizen identity and
   const homeEnd = html.indexOf('<section id="caseCenter"', homeStart);
   const home = html.slice(homeStart, homeEnd);
   const welcomeEnd = home.indexOf('<section class="home-stats"');
-  assert.ok(home.includes('NATIONAL PORTAL · 2026'));
-  assert.ok(home.includes('国家数字政务门户'));
+  assert.ok(home.includes('PUBLIC SERVICE CENTER · XUANHUA'));
+  assert.ok(home.includes('政务服务总览'));
   assert.ok(welcomeEnd > home.indexOf('home-welcome'));
   assert.ok(!home.slice(0, welcomeEnd).includes('data-home-page="citizenId"'));
   assert.ok(!home.slice(0, welcomeEnd).includes('data-home-page="wallet"'));
@@ -661,6 +663,9 @@ test('home portal follows the reference hierarchy and keeps citizen identity and
   assert.ok(!quick.includes('data-home-page="citizenId"'));
   assert.ok(!quick.includes('data-home-page="wallet"'));
   assert.ok(quick.includes('data-home-page="searchCenter"'));
+  assert.ok(quick.includes('data-home-page="caseCenter"'));
+  assert.ok(quick.includes('data-home-page="parliament"'));
+  assert.ok(!home.slice(0, welcomeEnd).includes('symbols/national-emblem.webp'));
   assert.ok(quick.includes('data-home-page="notices"'));
 });
 
@@ -839,4 +844,366 @@ test('official permission replacement is atomic and independently reports audit 
   assert.ok(migration.includes('delete from public.role_scopes'));
   assert.ok(migration.includes('insert into public.role_scopes'));
   assert.ok(migration.includes('grant execute on function public.xh_replace_official_scopes'));
+});
+
+
+test('cross-platform adapter centralizes native file and backup capabilities', () => {
+  const adapter = readFileSync('app/src/main/assets/js/platform.js', 'utf8');
+  const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const files = readFileSync('app/src/main/assets/js/files.js', 'utf8');
+  const accounts = readFileSync('app/src/main/assets/js/accounts.js', 'utf8');
+  const storage = readFileSync('app/src/main/assets/js/storage.js', 'utf8');
+  const navigation = readFileSync('app/src/main/assets/js/navigation.js', 'utf8');
+  assert.ok(html.indexOf('js/platform.js') < html.indexOf('js/i18n.js'));
+  for (const method of ['pickFile','listImportedFiles','openImportedFile','deleteImportedFile','pickBackup','exportBackup','saveCloudFile']) {
+    assert.ok(adapter.includes(method), 'platform adapter must expose ' + method);
+  }
+  assert.ok(adapter.includes('XuanhuaNative'));
+  assert.ok(adapter.includes('global.NativeBridge'));
+  assert.ok(files.includes('XHPlatform.listImportedFiles()'));
+  assert.ok(files.includes('XHPlatform.openImportedFile(id)'));
+  assert.ok(accounts.includes('XHPlatform.exportBackup('));
+  assert.ok(accounts.includes('XHPlatform.pickBackup()'));
+  assert.ok(storage.includes('XHPlatform.saveCloudFile('));
+  assert.ok(navigation.includes('XHPlatform.listImportedFiles()'));
+  assert.doesNotMatch(files, /NativeBridge\.(?:pickFile|listImportedFiles|openImportedFile|deleteImportedFile)/);
+  assert.doesNotMatch(accounts, /NativeBridge\.(?:exportBackup|pickBackup)/);
+  assert.doesNotMatch(storage, /NativeBridge\.saveCloudFile/);
+  assert.doesNotMatch(navigation, /NativeBridge\.listImportedFiles/);
+});
+
+
+test('Capacitor workspace pins matching native runtimes and keeps the existing Android application identity', () => {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  const config = JSON.parse(readFileSync('capacitor.config.json', 'utf8'));
+  const workflow = readFileSync('.github/workflows/ios-simulator.yml', 'utf8');
+  assert.equal(pkg.dependencies['@capacitor/core'], '9.1.1');
+  assert.equal(pkg.dependencies['@capacitor/ios'], pkg.dependencies['@capacitor/core']);
+  assert.equal(pkg.dependencies['@capacitor/android'], pkg.dependencies['@capacitor/core']);
+  assert.equal(pkg.devDependencies['@capacitor/cli'], pkg.dependencies['@capacitor/core']);
+  assert.equal(config.appId, 'org.xuanhua.digital');
+  assert.equal(config.webDir, 'app/src/main/assets');
+  assert.ok(workflow.includes('runs-on: macos-latest'));
+  assert.ok(workflow.includes('node-version: "24"'));
+  assert.ok(workflow.includes('npx cap add ios'));
+  assert.ok(workflow.includes('npx cap sync ios'));
+  assert.ok(workflow.includes('CODE_SIGNING_ALLOWED=NO'));
+  assert.ok(!workflow.includes('ExportOptions.plist'));
+});
+
+
+test('iOS native bridge implements every shared platform method and is compiled into the app target', () => {
+  const adapter = readFileSync('app/src/main/assets/js/platform.js', 'utf8');
+  const native = readFileSync('native/ios/CapacitorView.swift', 'utf8');
+  const workflow = readFileSync('.github/workflows/ios-simulator.yml', 'utf8');
+  const methods = ['pickFile','listImportedFiles','openImportedFile','deleteImportedFile','pickBackup','exportBackup','saveCloudFile'];
+  for (const method of methods) {
+    assert.ok(adapter.includes(method), 'JS adapter exposes ' + method);
+    assert.ok(native.includes('CAPPluginMethod(name: "' + method + '"'), 'iOS plugin declares ' + method);
+    assert.match(native, new RegExp('func ' + method + '\\('), 'iOS plugin implements ' + method);
+  }
+  assert.ok(native.includes('bridge?.registerPluginInstance(XuanhuaNativePlugin())'));
+  assert.ok(native.includes('public let jsName = "XuanhuaNative"'));
+  assert.ok(native.includes('maxFileBytes = 20 * 1024 * 1024'));
+  assert.ok(native.includes('maxCloudBytes = 8 * 1024 * 1024'));
+  assert.ok(native.includes('maxFileCount = 200'));
+  assert.ok(native.includes('maxTotalBytes = 100 * 1024 * 1024'));
+  assert.ok(workflow.includes('cp native/ios/CapacitorView.swift ios/App/App/CapacitorView.swift'));
+  assert.ok(workflow.includes('xcrun simctl install'));
+  assert.ok(workflow.includes('xcrun simctl launch'));
+  assert.ok(workflow.includes('xuanhua-ios-simulator.png'));
+  assert.ok(native.includes('startAccessingSecurityScopedResource()'));
+  assert.ok(native.includes('documentPickerWasCancelled'));
+});
+
+
+test('platform adapter routes iOS plugin calls, unwraps results, and preserves Android bridge arguments', async () => {
+  const source = readFileSync('app/src/main/assets/js/platform.js', 'utf8');
+  const iosCalls = [];
+  const iosWindow = {
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => 'ios',
+      Plugins: {
+        XuanhuaNative: {
+          pickFile: async (...args) => { iosCalls.push(['pickFile', ...args]); return { ok: true, name: 'notice.pdf' }; },
+          listImportedFiles: async (...args) => { iosCalls.push(['listImportedFiles', ...args]); return { value: [{ id: '1', name: 'notice.pdf', size: 42 }] }; },
+          openImportedFile: async (...args) => { iosCalls.push(['openImportedFile', ...args]); return { completed: true }; },
+          deleteImportedFile: async (...args) => { iosCalls.push(['deleteImportedFile', ...args]); return { deleted: true }; },
+          pickBackup: async (...args) => { iosCalls.push(['pickBackup', ...args]); return { raw: '{"format":"xh-backup-v4"}' }; },
+          exportBackup: async (...args) => { iosCalls.push(['exportBackup', ...args]); return { completed: true }; },
+          saveCloudFile: async (...args) => { iosCalls.push(['saveCloudFile', ...args]); return { completed: true }; }
+        }
+      }
+    }
+  };
+  vm.runInNewContext(source, { window: iosWindow, Promise, Error, JSON, Object, Array, String, Number });
+  assert.deepEqual(await iosWindow.XHPlatform.listImportedFiles(), [{ id: '1', name: 'notice.pdf', size: 42 }]);
+  await iosWindow.XHPlatform.openImportedFile('file-7');
+  await iosWindow.XHPlatform.deleteImportedFile('file-7');
+  await iosWindow.XHPlatform.exportBackup('backup-json');
+  await iosWindow.XHPlatform.saveCloudFile('cloud.pdf', 'application/pdf', 'YQ==');
+  assert.equal(JSON.stringify(iosCalls.find((x) => x[0] === 'openImportedFile')), JSON.stringify(['openImportedFile', { id: 'file-7' }]));
+  assert.equal(JSON.stringify(iosCalls.find((x) => x[0] === 'deleteImportedFile')), JSON.stringify(['deleteImportedFile', { id: 'file-7' }]));
+  assert.equal(JSON.stringify(iosCalls.find((x) => x[0] === 'exportBackup')), JSON.stringify(['exportBackup', { raw: 'backup-json' }]));
+  assert.equal(JSON.stringify(iosCalls.find((x) => x[0] === 'saveCloudFile')), JSON.stringify(['saveCloudFile', { name: 'cloud.pdf', mime: 'application/pdf', base64: 'YQ==' }]));
+
+  const androidCalls = [];
+  const androidWindow = { NativeBridge: {
+    listImportedFiles: () => '[{"id":"legacy-1","name":"old.txt","size":3}]',
+    openImportedFile: (id) => { androidCalls.push(['openImportedFile', id]); },
+    exportBackup: (raw) => { androidCalls.push(['exportBackup', raw]); }
+  } };
+  vm.runInNewContext(source, { window: androidWindow, Promise, Error, JSON, Object, Array, String, Number });
+  assert.equal(JSON.stringify(await androidWindow.XHPlatform.listImportedFiles()), JSON.stringify([{ id: 'legacy-1', name: 'old.txt', size: 3 }]));
+  await androidWindow.XHPlatform.openImportedFile('legacy-1');
+  await androidWindow.XHPlatform.exportBackup('legacy-backup');
+  assert.deepEqual(androidCalls, [['openImportedFile', 'legacy-1'], ['exportBackup', 'legacy-backup']]);
+
+  const webWindow = {};
+  vm.runInNewContext(source, { window: webWindow, Promise, Error, JSON, Object, Array, String, Number });
+  await assert.rejects(webWindow.XHPlatform.pickFile(), /尚未实现/);
+});
+
+
+test('homepage quick-access labels and chevrons use non-floating flex alignment', () => {
+  const css = readFileSync('app/src/main/assets/style-home-redesign.css', 'utf8');
+  assert.match(css, /#home \.quick-row button\{[^}]*display:flex/s);
+  assert.match(css, /#home \.quick-row button span\{float:none/);
+  assert.match(css, /#home \.quick-row button span:first-child\{flex:1 1 auto/);
+  assert.match(css, /#home \.quick-row button span:last-child\{flex:0 0 auto/);
+});
+
+
+test('treasury wallet RPC enforces a per-transaction limit at the database boundary', () => {
+  const migration = readFileSync('supabase/migrations/20261212100000_bound_wallet_adjustment_amount.sql', 'utf8');
+  assert.match(migration, /p_delta>100000000/);
+  assert.match(migration, /p_delta < -100000000/);
+  assert.match(migration, /p_delta is null/);
+  assert.match(migration, /p_user_id is null/);
+  assert.match(migration, /p\.role='superadmin' and p\.active/);
+  assert.match(migration, /for update/);
+  assert.match(migration, /insert into public\.wallet_transactions/);
+  assert.match(migration, /revoke all on function public\.xh_wallet_adjust/);
+  assert.match(migration, /grant execute on function public\.xh_wallet_adjust/);
+});
+
+
+test('wallet UI does not fabricate an account number or show an unopened wallet as zero balance', () => {
+  const citizen = readFileSync('app/src/main/assets/js/citizen.js', 'utf8');
+  assert.ok(citizen.includes("const walletAccount=account?.[0]||null;"));
+  assert.ok(citizen.includes("walletAccount?String(walletAccount.balance)+' XHC':'尚未开通'"));
+  assert.ok(citizen.includes("citizenT('citizen.wallet.account.prefix','账户状态：')+'未开通，领取有效公民证后自动开通'"));
+  assert.ok(!citizen.includes("p.id.slice(0,8).toUpperCase()"));
+});
+
+
+test('official identity applications are separate from naturalization and require server-side review', () => {
+  const migration = readFileSync('supabase/migrations/20261212130000_official_account_application_workflow.sql', 'utf8');
+  const citizen = readFileSync('app/src/main/assets/js/citizen.js', 'utf8');
+  const accounts = readFileSync('app/src/main/assets/js/accounts.js', 'utf8');
+  const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  assert.ok(migration.includes('create table if not exists public.official_account_applications'));
+  assert.ok(migration.includes("where status='pending'"));
+  assert.ok(migration.includes('official_account_applications_one_pending_per_user'));
+  assert.ok(migration.includes("p.role='citizen' and p.active"));
+  assert.ok(migration.includes("p.role='superadmin' and p.active"));
+  assert.ok(migration.includes("update public.profiles set role='official',department=v_app.requested_department"));
+  assert.ok(migration.includes('delete from public.role_scopes where user_id=v_app.user_id'));
+  assert.ok(migration.includes("'official_application.review'"));
+  assert.ok(migration.includes('create or replace function private.xh_submit_official_account_application'));
+  assert.ok(migration.includes('create or replace function private.xh_review_official_account_application'));
+  assert.match(migration, /create or replace function public\.xh_submit_official_account_application[\s\S]*?security invoker/i);
+  assert.match(migration, /create or replace function public\.xh_review_official_account_application[\s\S]*?security invoker/i);
+  assert.ok(migration.includes('revoke all on function private.xh_review_official_account_application(uuid,boolean,text) from public,anon'));
+
+  assert.ok(citizen.includes('xh_submit_official_account_application'));
+  assert.ok(citizen.includes('loadOfficialAccountApplication'));
+  assert.ok(citizen.includes('submit-official-account-application'));
+  assert.ok(accounts.includes('xh_review_official_account_application'));
+  assert.ok(accounts.includes('loadOfficialAccountReviewQueue'));
+  assert.ok(accounts.includes('official-review-history'));
+  assert.ok(accounts.includes('status=in.(approved,rejected)'));
+  assert.ok(html.includes('officialAccountApplicationForm'));
+  assert.ok(html.includes('officialAccountReviewQueue'));
+  assert.ok(i18n.includes('Official role application'));
+  assert.ok(i18n.includes('官方身分申請'));
+  assert.ok(i18n.includes('官方身份申請'));
+  assert.ok(!citizen.includes("/rest/v1/citizen_applications?select=id,requested_department"));
+});
+
+test('government task center renders scoped task cards and all declared filters', () => {
+  const executive = readFileSync('app/src/main/assets/js/executive.js', 'utf8');
+  const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const css = readFileSync('app/src/main/assets/style-workspaces.css', 'utf8');
+  assert.match(executive, /function renderGovernmentTasksList\(\)/);
+  assert.match(executive, /filter==='active'[\s\S]*filter==='submitted'[\s\S]*filter==='overdue'[\s\S]*filter==='completed'/);
+  assert.match(executive, /governmentTaskActionButtons\(row\)/);
+  assert.match(executive, /openGovernmentTaskDossier\(this\.dataset\.id\)/);
+  assert.match(executive, /escapeText\(row\.title/);
+  assert.match(html, /data-task-filter="all"/);
+  assert.match(html, /data-task-filter="submitted"/);
+  assert.match(css, /\.government-task-card\{/);
+  assert.match(css, /\.government-task-progress-track/);
+});
+
+test('governance task rows and audit history require active official status for assignees', () => {
+  const migration = readFileSync('supabase/migrations/20261212143000_restrict_governance_task_access_to_active_officials.sql', 'utf8');
+  assert.match(migration, /create policy governance_tasks_read_scoped[\s\S]*?assigned_to = \(select auth\.uid\(\)\)[\s\S]*?p\.active = true[\s\S]*?p\.role = 'official'/);
+  assert.match(migration, /create policy governance_tasks_update_scoped[\s\S]*?with check[\s\S]*?p\.active = true[\s\S]*?p\.role = 'official'/);
+  assert.match(migration, /create policy "audit logs scoped read"[\s\S]*?module='governance_tasks'[\s\S]*?task\.assigned_to = \(select auth\.uid\(\)\)[\s\S]*?p\.active = true[\s\S]*?p\.role = 'official'/);
+});
+
+test('government task center separates explicitly assigned personal tasks', () => {
+  const executive = readFileSync('app/src/main/assets/js/executive.js', 'utf8');
+  const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
+  assert.match(executive, /function governmentTaskIsMine\(row\)/);
+  assert.match(executive, /filter==='mine'\)return governmentTaskIsMine\(row\)/);
+  assert.match(html, /data-task-filter="mine"/);
+  for (const locale of ['My tasks', 'Мои задачи', 'Mis tareas', '我的任務']) {
+    assert.ok(i18n.includes(locale), 'Missing personal-task filter translation: ' + locale);
+  }
+});
+
+test('task cards distinguish department-wide and individually assigned work', () => {
+  const executive = readFileSync('app/src/main/assets/js/executive.js', 'utf8');
+  const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
+  assert.match(executive, /承办方式：'[\s\S]*row\.assigned_to\?'个人指定':'部门统筹'/);
+  assert.match(html, /data-task-filter="mine"[^>]*>分派给我</);
+  for (const label of ['Assigned to me', 'Назначено мне', 'Asignadas a mí', '指派給我']) {
+    assert.ok(i18n.includes(label), 'Missing task assignment translation: ' + label);
+  }
+});
+
+test('only the superadministrator can assign an active official from the selected department', () => {
+  const executive = readFileSync('app/src/main/assets/js/executive.js', 'utf8');
+  const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const migration = readFileSync('supabase/migrations/20261208145417_governance_task_center_workflow.sql', 'utf8');
+  const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
+  assert.match(executive, /p\.role==='superadmin'/);
+  assert.match(executive, /profiles\?select=id,username,display_name&role=eq\.official&active=eq\.true&department=eq\./);
+  assert.match(executive, /assigned_to:assignee\|\|null/);
+  assert.match(html, /governmentTaskAssigneeField/);
+  assert.match(migration, /assigned_to is not null and not exists[\s\S]*p\.active=true and p\.role='official' and p\.department=new\.assigned_department/);
+  for (const label of ['Specific assignee (optional)', 'Конкретный исполнитель (необязательно)', 'Responsable específico (opcional)', '具體承辦人員（選填）']) {
+    assert.ok(i18n.includes(label), 'Missing assignee control translation: ' + label);
+  }
+});
+
+test('department task overview renders permission-scoped status counts and recent dossiers', () => {
+  const executive = readFileSync('app/src/main/assets/js/executive.js', 'utf8');
+  const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const css = readFileSync('app/src/main/assets/style-workspaces.css', 'utf8');
+  const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
+  assert.ok(executive.includes('function renderGovernmentTaskDepartmentBoard(sourceRows)'));
+  assert.ok(executive.includes('rows.filter(x=>x.assigned_department===p.department)'));
+  assert.ok(executive.includes('当前账户经云端权限允许读取的任务记录'));
+  assert.ok(executive.includes("departmentRows.filter(x=>x.status==='submitted_for_review')"));
+  assert.ok(executive.includes('openGovernmentTaskDossier(this.dataset.id)'));
+  assert.ok(html.includes('id="governmentTaskDepartmentStats"'));
+  assert.ok(html.includes('id="governmentTaskDepartmentList"'));
+  assert.ok(css.includes('.department-task-stats{'));
+  for (const label of ['Department execution overview', 'Обзор работы отдела', 'Resumen de ejecución del departamento', '部門執行總覽']) {
+    assert.ok(i18n.includes(label), 'Missing department overview translation: ' + label);
+  }
+});
+
+test('government task workflow prevents duplicate actions and stale task loads', () => {
+  const executive = readFileSync('app/src/main/assets/js/executive.js', 'utf8');
+  const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
+  assert.ok(executive.includes('xhGovernmentTaskLoadToken=0'));
+  assert.ok(executive.includes('const token=++xhGovernmentTaskLoadToken'));
+  assert.ok(executive.includes('if(token!==xhGovernmentTaskLoadToken)return'));
+  assert.ok(executive.includes('const xhGovernmentTaskBusy=new Set()'));
+  assert.ok(executive.includes('xhGovernmentTaskBusy.has(id)'));
+  assert.ok(executive.includes("if(!allowed[action])"));
+  assert.ok(executive.includes("patch.status='submitted_for_review';patch.progress=100"));
+  assert.ok(executive.includes("patch.status=action==='return'?'returned':'completed'"));
+  assert.ok(executive.includes("button.disabled=true;button.setAttribute('aria-busy','true')"));
+  assert.ok(executive.includes("button.disabled=false;button.removeAttribute('aria-busy')"));
+  assert.ok(i18n.includes('Continue corrections'));
+  assert.ok(i18n.includes('Продолжить исправление'));
+  assert.ok(i18n.includes('Continuar correcciones'));
+});
+
+test('executive task summary and dossier history cannot overwrite newer task data', () => {
+  const executive = readFileSync('app/src/main/assets/js/executive.js', 'utf8');
+  assert.ok(executive.includes('xhGovernmentTaskSummaryToken=0'));
+  const summaryStart = executive.indexOf('async function loadGovernmentTaskSummary(){');
+  const summaryEnd = executive.indexOf('function renderCabinetSummary()', summaryStart);
+  const summary = executive.slice(summaryStart, summaryEnd);
+  assert.ok(summary.includes('const token=++xhGovernmentTaskSummaryToken'));
+  assert.ok(summary.includes('if(token!==xhGovernmentTaskSummaryToken)return'));
+  assert.ok(!summary.includes('xhGovernmentTasks='));
+  assert.ok(executive.includes('xhGovernmentTaskDossierToken=0'));
+  assert.ok(executive.includes('if(token!==xhGovernmentTaskDossierToken||overlay.hidden)return'));
+  assert.ok(executive.includes('if(!row){'));
+  assert.ok(executive.includes("&id=eq.'+encodeURIComponent(id)+'&limit=1"));
+  assert.ok(executive.includes('当前账户无权查看该任务，或任务已不存在。'));
+  assert.ok(executive.includes('if(token===xhGovernmentTaskDossierToken&&!overlay.hidden)'));
+});
+
+test('notification inbox scopes reads to the signed-in account and guards stale requests', () => {
+  const community = readFileSync('app/src/main/assets/js/community.js', 'utf8');
+  const core = readFileSync('app/src/main/assets/js/app-core.js', 'utf8');
+  assert.ok(community.includes('xhNotificationLoadToken'));
+  assert.ok(community.includes('if(token!==xhNotificationLoadToken||xhProfile()?.id!==userId)return'));
+  assert.ok(community.includes("&user_id=eq.'+encodeURIComponent(userId)"));
+  assert.ok(community.includes('const xhNotificationBusy=new Set()'));
+  assert.ok(community.includes('openGovernmentTaskDossier(this.dataset.taskId)'));
+  assert.ok(community.includes("x.category==='task'&&x.source_id"));
+  assert.ok(community.includes("&user_id=eq.'+encodeURIComponent(p.id)+'&read_at=is.null"));
+  assert.ok(community.includes('Prefer:\'return=representation\''));
+  assert.ok(core.includes("?user_id=eq.'+encodeURIComponent(p.id)+'&read_at=is.null"));
+  assert.ok(core.includes('xhNotificationBatchBusy'));
+  assert.ok(core.includes('ids.has(x.id)'));
+});
+
+test('government task register supports safe local search and scoped filters', () => {
+  const executive = readFileSync('app/src/main/assets/js/executive.js', 'utf8');
+  const html = readFileSync('app/src/main/assets/index.html', 'utf8');
+  const css = readFileSync('app/src/main/assets/style-workspaces.css', 'utf8');
+  const renderStart = executive.indexOf('function renderGovernmentTasksList(){');
+  const renderEnd = executive.indexOf('function governmentTaskActionButtons', renderStart);
+  const render = executive.slice(renderStart, renderEnd);
+  assert.ok(render.includes('governmentTaskSearch'));
+  assert.ok(render.includes('governmentTaskPriorityFilter'));
+  assert.ok(render.includes('governmentTaskDepartmentFilter'));
+  assert.ok(render.includes('row.title,row.description,row.assigned_department,row.progress_note,row.review_note'));
+  assert.ok(render.includes("row.priority!==priorityFilter"));
+  assert.ok(render.includes("row.assigned_department!==departmentFilter"));
+  assert.ok(executive.includes("taskDepartmentFilter.hidden=!(xhProfile()?.role==='superadmin')"));
+  assert.ok(html.includes('id="governmentTaskSearch"'));
+  assert.ok(html.includes('id="governmentTaskPriorityFilter"'));
+  assert.ok(html.includes('id="governmentTaskDepartmentFilter"'));
+  assert.ok(css.includes('.task-filter-tools'));
+  assert.ok(html.includes('id="governmentTaskResultCount"'));
+  assert.ok(html.includes('onclick="resetGovernmentTaskFilters()"'));
+  assert.ok(executive.includes('function resetGovernmentTaskFilters()'));
+  assert.ok(executive.includes("window.xhT?window.xhT('task.filters.count'"));
+  assert.ok(executive.includes("replace('{shown}',String(visible.length))"));
+});
+
+test('government task filters are localized across all supported languages', () => {
+  const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
+  for (const locale of ['en-US', 'ru-RU', 'es-ES', 'zh-HK', 'zh-TW']) {
+    assert.ok(i18n.includes('DICTIONARIES[\"' + locale + '\"]'));
+    assert.ok(i18n.includes('KEY_DICTIONARIES[\"' + locale + '\"][\"task.filters.count\"]'));
+  }
+  for (const label of ['搜索任务标题、部门或办理说明', '全部优先级', '全部可见部门', '清除筛选']) {
+    assert.ok(i18n.includes(label));
+  }
+});
+
+test('Android CI toolchain matches AGP 9.4 and compile SDK 37', () => {
+  const workflow = readFileSync('.github/workflows/android-apk.yml', 'utf8');
+  const rootGradle = readFileSync('build.gradle', 'utf8');
+  const appGradle = readFileSync('app/build.gradle', 'utf8');
+  assert.ok(rootGradle.includes("version '9.4.1'"));
+  assert.ok(appGradle.includes('compileSdk 37'));
+  assert.ok(workflow.includes('platforms;android-37'));
+  assert.ok(workflow.includes('build-tools;36.0.0'));
+  assert.ok(workflow.includes('gradle-version: \"9.6.0\"'));
 });

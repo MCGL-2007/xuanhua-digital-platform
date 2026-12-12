@@ -15,7 +15,99 @@ function accountMsg(t){document.getElementById('accountStatus').textContent=t}
 function refreshAccounts(){const me=xhProfile(),session=xhSession(),signedIn=!!(me&&session);document.getElementById('accountPanel').hidden=signedIn;document.getElementById('setupBox').hidden=true;document.getElementById('loginBox').hidden=signedIn;document.getElementById('registerBox').hidden=true;document.getElementById('accountWorkspace').hidden=!(me&&session);if(!me||!session){document.getElementById('accountTitle').textContent='云端账户登录';document.getElementById('homeUser').textContent='访客模式 · 请登录';const masthead=document.getElementById('mastheadAccountStatus');if(masthead)masthead.textContent='账户登录';return}document.getElementById('accountTitle').textContent='云端账户工作台';document.getElementById('accountSummary').innerHTML='<b>'+escapeText(me.display_name||me.username)+'</b><p>账户：'+escapeText(session.user.email||me.username)+'　身份：'+(me.role==='superadmin'?'总管理员':me.role==='official'?'官员':'公民')+'</p><p>所属机构：'+escapeText(me.department||'—')+'</p><p>账户来源：玄华云端统一身份系统</p>';document.getElementById('superTools').hidden=me.role!=='superadmin';document.getElementById('contentTools').hidden=!['superadmin','official'].includes(me.role);document.getElementById('homeUser').textContent=(me.display_name||me.username)+' · '+(me.role==='superadmin'?'总管理员':me.role==='official'?'官员':'公民');const masthead=document.getElementById('mastheadAccountStatus');if(masthead)masthead.textContent=(me.display_name||me.username);renderManageList();if(me.role==='superadmin')renderPeople()}
 async function loadOfficialDepartmentOptions(){const e=document.getElementById('offDept');if(!e)return;try{const rows=await xhApi('/rest/v1/institutions?select=name&category=eq.department&active=eq.true&order=display_order.asc');e.innerHTML='<option value="">请选择所属部门</option>'+rows.map(x=>'<option value="'+escapeText(x.name)+'">'+escapeText(x.name)+'</option>').join('')}catch(err){e.innerHTML='<option value="">部门名录读取失败：'+escapeText(err.message)+'</option>'}}
 async function createOfficial(){if(role()!=='superadmin')return;const username=val('offUser'),email=val('offEmail').toLowerCase(),password=document.getElementById('offPass').value,scope=document.getElementById('offScope').value,department=val('offDept');if(!username||!email||password.length<12){alert('请填写用户名、真实邮箱，初始密码至少12位');return}const scopes=scope==='all'?['notices','laws','election','institutions','feedback','files','official_docs','parliament']:[scope];try{const result=await xhApi('/functions/v1/create-official',{method:'POST',body:JSON.stringify({username,email,password,display_name:val('offName')||username,department,scopes})});document.getElementById('offPass').value='';document.getElementById('offUser').value='';document.getElementById('offEmail').value='';document.getElementById('offName').value='';document.getElementById('offDept').value='';await renderPeople();alert('官员账户创建成功：'+result.email)}catch(e){alert('创建失败：'+e.message)}}
-async function renderPeople(){const e=document.getElementById('peopleList');if(!e)return;try{const rows=await xhApi('/rest/v1/profiles?select=id,username,display_name,role,department,active&order=created_at.asc');const mods=[['notices','公告'],['laws','法律'],['election','选举'],['institutions','机构'],['feedback','反馈'],['files','文件'],['official_docs','公文'],['parliament','议会'],['meetings','会议'],['governance_tasks','政务任务']];const parts=await Promise.all(rows.map(async a=>{let selected=[];if(a.role==='official'){try{selected=(await xhApi('/rest/v1/role_scopes?select=module&user_id=eq.'+encodeURIComponent(a.id))).map(s=>s.module)}catch(_){}}const options=mods.map(([v,l])=>'<option value="'+v+'" '+(selected.includes(v)?'selected':'')+'>'+l+'</option>').join('');return '<div class="manage-row account-row"><b>'+escapeText(a.display_name)+' · '+(a.role==='superadmin'?'总管理员':a.role==='official'?'官员':'公民')+'<small>'+escapeText(a.username)+' / '+escapeText(a.department||'')+'</small></b>'+(a.role==='superadmin'?'唯一总管理员':('<button onclick="togglePerson(\''+a.id+'\')">'+(a.active?'停用':'启用')+'</button>')+(a.role==='official'?'<div class="scope-editor"><label>授权模块（可多选）</label><select id="scope_'+a.id+'" multiple size="4">'+options+'</select><button onclick="savePersonScopes(\''+a.id+'\')">保存权限</button></div>':''))+'</div>'}));e.innerHTML=parts.join('')}catch(err){e.textContent='人员列表读取失败：'+err.message}}
+async function renderPeople(){
+ const e=document.getElementById('peopleList');if(!e)return;
+ try{
+  const [rows,departments]=await Promise.all([
+   xhApi('/rest/v1/profiles?select=id,username,display_name,role,department,active&order=created_at.asc'),
+   xhApi('/rest/v1/institutions?select=name&category=eq.department&active=eq.true&order=display_order.asc').catch(()=>[])
+  ]);
+  const mods=[['notices','公告'],['laws','法律'],['election','选举'],['institutions','机构'],['feedback','反馈'],['files','文件'],['official_docs','公文'],['parliament','议会'],['meetings','会议'],['governance_tasks','政务任务']];
+  const parts=await Promise.all(rows.map(async a=>{
+   const id=escapeText(a.id);let selected=[];
+   if(a.role==='official'){try{selected=(await xhApi('/rest/v1/role_scopes?select=module&user_id=eq.'+encodeURIComponent(a.id))).map(x=>x.module)}catch(_){}}
+   const scopeOptions=mods.map(([v,l])=>'<option value="'+v+'" '+(selected.includes(v)?'selected':'')+'>'+l+'</option>').join('');
+   const deptSet=new Set((departments||[]).map(x=>x.name));if(a.department)deptSet.add(a.department);
+   const deptOptions='<option value="">请选择所属部门</option>'+Array.from(deptSet).sort((x,y)=>x.localeCompare(y,'zh-CN')).map(name=>'<option value="'+escapeText(name)+'" '+(a.department===name?'selected':'')+'>'+escapeText(name)+'</option>').join('');
+   const roleControls=a.role==='superadmin'?'唯一总管理员':'<div class="account-role-editor"><label>账户身份</label><select id="personRole_'+id+'"><option value="citizen" '+(a.role==='citizen'?'selected':'')+'>公民</option><option value="official" '+(a.role==='official'?'selected':'')+'>官员</option></select><label>所属部门（官员必填）</label><select id="personDept_'+id+'">'+deptOptions+'</select><button class="secondary" onclick="setPersonRole(\''+id+'\')">保存身份与部门</button><button class="secondary" onclick="togglePerson(\''+id+'\')">'+(a.active?'停用账户':'启用账户')+'</button>'+(a.role==='official'?'<div class="scope-editor"><label>授权模块（可多选）</label><select id="scope_'+id+'" multiple size="4">'+scopeOptions+'</select><button onclick="savePersonScopes(\''+id+'\')">保存权限</button></div>':'')+'</div>';
+   return '<div class="manage-row account-row"><b>'+escapeText(a.display_name)+' · '+(a.role==='superadmin'?'总管理员':a.role==='official'?'官员':'公民')+'<small>'+escapeText(a.username)+' / '+escapeText(a.department||'未分配部门')+' · '+(a.active?'正常':'已停用')+'</small></b>'+roleControls+'</div>';
+  }));
+  e.innerHTML=parts.join('');
+  await loadOfficialAccountReviewQueue();
+ }catch(err){e.textContent='人员列表读取失败：'+err.message}
+}
+async function loadOfficialAccountReviewQueue(){
+ const host=document.getElementById('officialAccountReviewQueue');
+ if(!host)return;
+ if(role()!=='superadmin'){host.textContent='仅总管理员可查看审核队列。';return}
+ try{
+  const [apps,history]=await Promise.all([
+   xhApi('/rest/v1/official_account_applications?select=id,user_id,requested_department,reason,created_at&status=eq.pending&order=created_at.asc&limit=100'),
+   xhApi('/rest/v1/official_account_applications?select=id,user_id,requested_department,status,reviewer_id,reviewer_note,created_at,reviewed_at&status=in.(approved,rejected)&order=reviewed_at.desc&limit=50')
+  ]);
+  const all=[...(apps||[]),...(history||[])];
+  const ids=[...new Set(all.flatMap(x=>[x.user_id,x.reviewer_id].filter(Boolean)))].filter(x=>/^[0-9a-f-]{36}$/i.test(x));
+  const profiles=ids.length?await xhApi('/rest/v1/profiles?select=id,username,display_name&id=in.('+ids.join(',')+')'):[];
+  const byId=new Map((profiles||[]).map(x=>[x.id,x]));
+  const pendingMarkup=(apps||[]).map(app=>{
+   const person=byId.get(app.user_id)||{},id=escapeText(app.id);
+   return '<article class="citizen-review-record"><div class="citizen-application-top"><b>'+escapeText(person.display_name||person.username||'账户资料不可用')+'</b><span class="citizen-status citizen-status-pending">待审核</span></div><p>申请部门：'+escapeText(app.requested_department)+'</p><p>'+escapeText(app.reason)+'</p><small>账户：'+escapeText(person.username||'—')+' · 提交：'+escapeText(new Date(app.created_at).toLocaleString('zh-CN'))+'</small><label for="officialReviewNote_'+id+'">审核意见</label><textarea id="officialReviewNote_'+id+'" maxlength="1000" placeholder="批准时可填写补充说明；拒绝时必须填写原因"></textarea><div class="citizen-review-actions"><button class="primary" type="button" onclick="reviewOfficialAccountApplication(\''+id+'\',true)">批准并分配部门</button><button class="secondary" type="button" onclick="reviewOfficialAccountApplication(\''+id+'\',false)">不予批准</button></div></article>';
+  }).join('')||'<div class="empty">目前没有待审核的官方身份申请。</div>';
+  const historyMarkup=(history||[]).map(app=>{
+   const person=byId.get(app.user_id)||{},reviewer=byId.get(app.reviewer_id)||{};
+   const approved=app.status==='approved';
+   return '<article class="citizen-application-record"><div class="citizen-application-top"><b>'+escapeText(person.display_name||person.username||'账户资料不可用')+'</b><span class="citizen-status citizen-status-'+(approved?'approved':'rejected')+'">'+(approved?'已批准':'未予批准')+'</span></div><p>申请部门：'+escapeText(app.requested_department)+'</p><small>审核人：'+escapeText(reviewer.display_name||reviewer.username||'—')+' · 审核时间：'+escapeText(app.reviewed_at?new Date(app.reviewed_at).toLocaleString('zh-CN'):'—')+'</small>'+(app.reviewer_note?'<p>审核意见：'+escapeText(app.reviewer_note)+'</p>':'')+'</article>';
+  }).join('')||'<div class="empty">暂无已处理的申请记录。</div>';
+  host.innerHTML='<div class="official-review-pending-list">'+pendingMarkup+'</div><details class="official-review-history"><summary>最近审核记录（最多显示50条）</summary><div class="stack">'+historyMarkup+'</div></details>';
+ }catch(e){host.textContent='官方身份审核队列载入失败：'+e.message}
+}
+async function reviewOfficialAccountApplication(id,approve){
+ if(role()!=='superadmin')return;
+ if(!/^[0-9a-f-]{36}$/i.test(String(id)))return;
+ window.xhOfficialReviewBusy=window.xhOfficialReviewBusy||new Set();
+ if(window.xhOfficialReviewBusy.has(id))return;
+ const note=document.getElementById('officialReviewNote_'+id)?.value.trim()||'';
+ if(!approve&&note.length<2){alert('不予批准时必须填写审核理由');return}
+ if(!await xhConfirm(approve?'确认批准申请？申请人将获得官员身份和所申请部门，但不会自动获得业务权限。':'确认不予批准此项官方身份申请？'))return;
+ window.xhOfficialReviewBusy.add(id);
+ try{
+  await xhApi('/rest/v1/rpc/xh_review_official_account_application',{method:'POST',body:JSON.stringify({p_application_id:id,p_approve:approve,p_note:note})});
+  await loadOfficialAccountReviewQueue();
+  await renderPeople();
+  alert(approve?'申请已批准，官员身份及部门已登记。请在人员账户管理中另行配置业务权限。':'申请已不予批准，审核结果已登记。');
+ }catch(e){alert('审核未完成：'+e.message)}
+ finally{window.xhOfficialReviewBusy.delete(id)}
+}
+async function setPersonRole(id){
+ if(role()!=='superadmin')return;
+ if(!/^[0-9a-f-]{36}$/i.test(String(id)))return;
+ const roleSelect=document.getElementById('personRole_'+id),deptSelect=document.getElementById('personDept_'+id);
+ if(!roleSelect||!deptSelect)return;
+ const nextRole=roleSelect.value,department=deptSelect.value;
+ if(!['citizen','official'].includes(nextRole)){alert('不允许设置该账户身份');return}
+ if(nextRole==='official'&&!department){alert('请先选择官员所属部门');return}
+ const button=deptSelect.parentElement?.querySelector('button[onclick*="setPersonRole"]');
+ if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='正在保存…'}
+ try{
+  const current=await xhApi('/rest/v1/profiles?id=eq.'+encodeURIComponent(id)+'&select=role');
+  if(!current.length||current[0].role==='superadmin')throw new Error('账户不存在或不允许变更总管理员身份');
+  const changed=current[0].role!==nextRole;
+  const confirmText=changed?(nextRole==='official'?'确认将该已注册账户调整为官员身份？调整后仍需单独分配业务权限。':'确认将该账户恢复为公民身份？现有官员权限将被清除。'):'确认更新该官员的所属部门？';
+  if(!await xhConfirm(confirmText))return;
+  if(current[0].role===nextRole){
+   await xhApi('/rest/v1/profiles?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({department:nextRole==='official'?department:null})});
+  }else{
+   // Clear prior grants first: a former official must never regain stale permissions on re-promotion.
+   await xhApi('/rest/v1/role_scopes?user_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+   await xhApi('/rest/v1/profiles?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({role:nextRole,department:nextRole==='official'?department:null})});
+  }
+  let warning='';
+  try{await xhAudit('account.role.update','accounts',id,{role:nextRole,department:nextRole==='official'?department:null})}catch(e){warning='身份已保存，但审计日志写入失败：'+e.message}
+  await renderPeople();
+  if(warning)alert(warning);
+ }catch(e){alert('身份变更失败：'+e.message)}
+ finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'保存身份与部门'}}
+}
 async function savePersonScopes(id){
  if(role()!=='superadmin')return;
  const el=document.getElementById('scope_'+id);if(!el)return;
@@ -77,6 +169,6 @@ function renderManaged(k){
  e.innerHTML=a.slice().reverse().map(x=>'<article class="info-card"><small>'+escapeText(x.date||x.updated||'')+'</small><h3>'+escapeText(x.title)+'</h3><p class="managed-preview">'+escapeText((x.body||'').slice(0,150))+(String(x.body||'').length>150?'…':'')+'</p><button class="text-button" data-id="'+escapeText(x.id||'')+'" onclick="showManagedDetail(&quot;'+k+'&quot;,this.dataset.id)">阅读全文 ›</button></article>').join('')||'<div class="empty">暂无已发布内容。</div>';
  if(k==='notices'){let empty=e.parentElement.querySelector('.empty-state');if(empty)empty.style.display=a.length?'none':'block';const preview=document.getElementById('homeNoticePreview');if(preview)preview.innerHTML=a.slice().reverse().slice(0,3).map(x=>'<p><b>'+escapeText(x.title)+'</b><small> · '+escapeText(x.date||'')+'</small></p>').join('')||'<p>暂无已发布国家公告。</p>'}
 }
-function exportBackup(){NativeBridge.exportBackup(JSON.stringify({format:'xh-backup-v4',data:xhData(),planner:plannerItems(),note:'包含本机缓存和日程任务；云端账户、云端公告及云端资料不在此备份中。'}))}
-function pickBackupFile(){if(role()!=='superadmin'){alert('仅总管理员可导入备份');return}NativeBridge.pickBackup()}
+async function exportBackup(){try{await XHPlatform.exportBackup(JSON.stringify({format:'xh-backup-v4',data:xhData(),planner:plannerItems(),note:'包含本机缓存和日程任务；云端账户、云端公告及云端资料不在此备份中。'}))}catch(e){alert('导出备份失败：'+e.message)}}
+async function pickBackupFile(){if(role()!=='superadmin'){alert('仅总管理员可导入备份');return}try{const result=await XHPlatform.pickBackup();if(result?.raw)onNativeBackupImported(result.raw)}catch(e){alert('当前平台无法选择备份文件：'+e.message)}}
 function onNativeBackupImported(raw){try{let x=JSON.parse(raw);if(!['xh-backup','xh-backup-v2','xh-backup-v3','xh-backup-v4'].includes(x.format)||!x.data||typeof x.data!=='object')throw Error();xhSave(x.data);if(Array.isArray(x.planner))safeSet('xh_planner_items',x.planner);refreshAccounts();renderHomeStats();renderPlanner();alert('本机资料与备份中包含的日程已恢复；云端数据仍以服务器为准。')}catch(e){alert('备份格式不正确或内容不完整')}}

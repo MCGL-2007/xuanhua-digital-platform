@@ -4,7 +4,22 @@
 const XH_BUCKET='xuanhua-documents';
 const XH_CLOUD_FILE_MAX=8*1024*1024;
 const XH_ARCHIVE_TYPE_LABELS={personal:'个人档案',official_doc:'国家公文',law:'法律法规',notice:'政务公告',institution:'机构档案',historical:'历史资料',study:'学习资料',other:'其他资料'};
-async function markAllNotificationsRead(){try{if(!xhProfile())return;await xhApi('/rest/v1/user_notifications?read_at=is.null',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})});const now=new Date().toISOString();xhNotificationRows.forEach(x=>{if(!x.read_at)x.read_at=now});renderNotificationList();await loadNotificationBadge()}catch(e){alert('批量更新失败：'+e.message)}}
+async function markAllNotificationsRead(){
+ const p=xhProfile();if(!p||xhNotificationBatchBusy)return;
+ xhNotificationBatchBusy=true;
+ const button=Array.from(document.querySelectorAll('#notifications .notification-toolbar button')).find(x=>x.getAttribute('onclick')==='markAllNotificationsRead()');
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
+ try{
+  const now=new Date().toISOString();
+  const updated=await xhApi('/rest/v1/user_notifications?user_id=eq.'+encodeURIComponent(p.id)+'&read_at=is.null',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({read_at:now})});
+  if(!Array.isArray(updated))throw new Error('服务器未返回已更新的消息记录');
+  if(xhProfile()?.id!==p.id)return;
+  const ids=new Set(updated.map(x=>x.id));
+  xhNotificationRows.forEach(x=>{if(ids.has(x.id)&&!x.read_at)x.read_at=now});
+  renderNotificationList();await loadNotificationBadge();
+ }catch(e){alert('批量更新失败：'+e.message)}
+ finally{xhNotificationBatchBusy=false;if(button){button.disabled=false;button.removeAttribute('aria-busy')}}
+}
 
 async function saveProfile(){const p=xhProfile();if(!p){alert('请先登录云端账户');return}const display_name=val('citizenName'),area=document.getElementById('citizenArea').value,bio=val('citizenBio');if(!display_name){document.getElementById('profileStatus').textContent='显示名称不能为空';return}try{await xhApi('/rest/v1/profiles?id=eq.'+encodeURIComponent(p.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({display_name,area:area||null,bio})});await xhLoadProfile();loadProfile();document.getElementById('profileStatus').textContent='个人资料已全部保存至玄华云端，可在其他设备登录后读取。';}catch(e){document.getElementById('profileStatus').textContent='保存失败：'+e.message}}
 function renderGovernmentTasksList(){

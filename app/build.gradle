@@ -9,7 +9,7 @@ dependencies {
 
 def ciBuildNumber = (System.getenv("XH_BUILD_NUMBER") ?: "0").toInteger()
 def ciVersionCode = 100000 + ciBuildNumber
-def ciVersionName = "1.48.${ciBuildNumber}"
+def ciVersionName = "1.49.${ciBuildNumber}"
 
 def signingStoreFile = System.getenv("XUANHUA_KEYSTORE_FILE")
 def signingStorePassword = System.getenv("XUANHUA_KEYSTORE_PASSWORD")
@@ -18,7 +18,7 @@ def signingKeyPassword = System.getenv("XUANHUA_KEY_PASSWORD")
 
 android {
     namespace 'org.xuanhua.digital'
-    compileSdk 35
+    compileSdk 37
 
     signingConfigs {
         stable {
@@ -43,8 +43,8 @@ android {
 
     defaultConfig {
         applicationId 'org.xuanhua.digital'
-        minSdk 23
-        targetSdk 35
+        minSdk 26
+        targetSdk 37
         versionCode ciVersionCode
         versionName ciVersionName
     }

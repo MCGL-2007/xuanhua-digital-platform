@@ -1,0 +1,20 @@
+{
+  "name": "xuanhua-digital-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "玄华社会主义人民联邦共和国数字国家平台跨平台原生工程",
+  "scripts": {
+    "cap:sync:ios": "cap sync ios",
+    "cap:sync:android": "cap sync android",
+    "cap:open:ios": "cap open ios",
+    "cap:open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}

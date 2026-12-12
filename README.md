@@ -1,15 +1,22 @@
 # 玄华数字国家平台
 
-玄华数字国家平台 Android 原生客户端及配套服务端项目。
+玄华数字国家平台 Android 原生客户端、Capacitor iOS 跨平台工程及配套 Supabase 服务端项目。
 
 ## 当前版本与构建
 
 - Android applicationId：`org.xuanhua.digital`
-- APK 版本名：`1.48.<构建编号>`
+- APK 版本名：`1.49.<构建编号>`
 - versionCode：`100000 + 构建编号`
 - 构建编号：`GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT`
 - Gradle 通过 `XH_BUILD_NUMBER` 接收 CI 构建编号。
 - Android Release 工作流目前仅允许手动触发；完成新仓库 Secrets 配置后再执行正式签名构建。
+
+## 2026-12-12 开发整合
+
+- 更新国家门户首页、账户、公民服务、社区、政务工作区、文件、通知、导航与多语言模块。
+- 新增钱包单笔调整金额数据库边界校验、官方身份申请与审核流程、在职官员政务任务访问控制。
+- 新增 Capacitor 9.1.1 跨平台工程、iOS 原生文件/备份桥接、iOS 模拟器构建工作流和 Codemagic Android/iOS 测试构建配置。
+- Android 正式签名工作流仅手动触发；Codemagic 使用临时测试签名，不替代现有正式签名证书。
 
 ## 项目结构
 

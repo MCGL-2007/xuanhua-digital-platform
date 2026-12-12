@@ -146,19 +146,19 @@ jobs:
         shell: bash
         run: |
           yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          "$SDKMANAGER" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools"
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle 9.6.0 (minimum compatible with AGP 9.4)
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "9.6.0"
 
       - name: Assign a unique version to this APK build
         shell: bash
         run: |
           BUILD_NUMBER=$((GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))
           echo "XH_BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
-          echo "This APK will be version 1.48.$BUILD_NUMBER (versionCode $((100000 + BUILD_NUMBER)))."
+          echo "This APK will be version 1.49.$BUILD_NUMBER (versionCode $((100000 + BUILD_NUMBER)))."
 
       - name: Build signed APK
         run: gradle --no-daemon --stacktrace assembleRelease
@@ -187,7 +187,7 @@ jobs:
           BADGING="$("$AAPT" dump badging "$APK")"
           ACTUAL_VERSION="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.* versionName='\\([^']*\\)'.*/\\1/p")"
           ACTUAL_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.* versionCode='\\([^']*\\)'.*/\\1/p")"
-          VERSION="1.48.${XH_BUILD_NUMBER}"
+          VERSION="1.49.${XH_BUILD_NUMBER}"
           EXPECTED_CODE="$((100000 + XH_BUILD_NUMBER))"
           if [ "$ACTUAL_VERSION" != "$VERSION" ] || [ "$ACTUAL_CODE" != "$EXPECTED_CODE" ]; then
             echo "::error::APK version mismatch: expected $VERSION ($EXPECTED_CODE), found $ACTUAL_VERSION ($ACTUAL_CODE)."

@@ -57,7 +57,7 @@ export function validateProject(root = process.cwd()) {
   if (!stateNameArticle?.body.includes('国家的正式名称为' + officialName)) errors.push('宪法第二条未载明完整国家名称');
   if (!presidentOfficeArticle?.body.includes('全国行政委员会主席由联邦总统兼任')) errors.push('宪法未确认总统兼任全国行政委员会主席');
 
-  if (!html.includes('symbols/national-emblem.webp') || !html.includes('home-identity')) errors.push('国家门户首页缺少正式国徽与国家身份展示');
+  if (!html.includes('home-identity') || !existsSync(asset('symbols/national-emblem.webp'))) errors.push('国家门户首页身份区域或国徽资源缺失');
   for (const navigation of ['const xhPageStack=[\'home\']', 'function goBack()', 'window.handleNativeBack', 'function canNavigateBack()']) {
     if (!appSource.includes(navigation)) errors.push('页面层级导航能力缺失：' + navigation);
   }

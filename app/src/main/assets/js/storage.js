@@ -276,7 +276,7 @@ async function downloadCloudFile(id){
   const r=await xhStorageFetch(xhStorageUrl(f.object_path),{headers:xhStorageHeaders()});
   if(!r.ok)throw new Error('下载失败：HTTP '+r.status);
   const blob=await r.blob();if(blob.size>XH_CLOUD_FILE_MAX)throw new Error('文件超过8MB下载限制');
-  const reader=new FileReader();reader.onload=()=>{const data=String(reader.result).split(',')[1]||'';NativeBridge.saveCloudFile(f.file_name,f.mime_type||'application/octet-stream',data)};
+  const reader=new FileReader();reader.onload=async()=>{const data=String(reader.result).split(',')[1]||'';try{await XHPlatform.saveCloudFile(f.file_name,f.mime_type||'application/octet-stream',data)}catch(e){alert('保存到本机失败：'+e.message)}};
   reader.onerror=()=>alert('文件读取失败');reader.readAsDataURL(blob);
  }catch(e){alert('无法下载文件：'+e.message)}
 }

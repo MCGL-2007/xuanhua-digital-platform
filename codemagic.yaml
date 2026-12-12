@@ -1,0 +1,134 @@
+# Codemagic CI: pushes to ios-capacitor-foundation trigger the Android and iOS workflows below.
+workflows:
+  xuanhua-android-debug:
+    name: Xuanhua Android test APK
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 24
+      java: 17
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+    scripts:
+      - name: Install pinned Capacitor dependencies
+        script: npm install --no-audit --no-fund
+      - name: Run project quality checks
+        script: |
+          node --test tests/*.test.mjs
+          node scripts/project-checks.mjs
+      - name: Prepare Android SDK and verified font
+        script: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/share/android-sdk}}"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          echo "Using Android SDK at: $SDK_ROOT"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
+          if [ -z "$SDKMANAGER" ] && [ -x /usr/local/share/android-sdk/cmdline-tools/latest/bin/sdkmanager ]; then
+            SDKMANAGER="/usr/local/share/android-sdk/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK manager not found. SDK root contents:"
+            ls -la "$SDK_ROOT" || true
+            exit 1
+          fi
+          mkdir -p "$CM_BUILD_DIR"
+          printf 'sdk.dir=%s\n' "$SDK_ROOT" > "local.properties"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+          mkdir -p app/src/main/assets/fonts
+          curl --fail --location --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/google/fonts/66928797f271fed5ee428544e7229685e2d90127/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf" -o "app/src/main/assets/fonts/NotoSansSC-Variable.ttf"
+          echo "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da  app/src/main/assets/fonts/NotoSansSC-Variable.ttf" | shasum -a 256 -c
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/66928797f271fed5ee428544e7229685e2d90127/ofl/notosanssc/OFL.txt" -o "app/src/main/assets/fonts/OFL-NotoSansSC.txt"
+      - name: Create temporary CI signing key and build uniquely versioned APK
+        script: |
+          # Codemagic runs each script block in its own shell; re-establish SDK paths here.
+          set -o pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/share/android-sdk}}"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          printf 'sdk.dir=%s\n' "$SDK_ROOT" > "local.properties"
+          echo "Android SDK for APK build: $SDK_ROOT"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK manager not found under $SDK_ROOT/cmdline-tools"
+            find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager -print || true
+            exit 1
+          fi
+          echo "Installed Android SDK packages:"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --list_installed 2>&1 | tail -n 40 || true
+          echo "Java version:"
+          java -version
+          BUILD_NUMBER="${CM_BUILD_NUMBER:-1}"
+          export XH_BUILD_NUMBER="$BUILD_NUMBER"
+          export XUANHUA_KEYSTORE_FILE="$CM_BUILD_DIR/xuanhua-ci-debug.jks"
+          export XUANHUA_KEYSTORE_PASSWORD="xuanhua-ci-store"
+          export XUANHUA_KEY_ALIAS="xuanhua-ci"
+          # PKCS12 keystores require the key password to match the store password.
+          export XUANHUA_KEY_PASSWORD="$XUANHUA_KEYSTORE_PASSWORD"
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$XUANHUA_KEYSTORE_FILE" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS" -keypass "$XUANHUA_KEY_PASSWORD" -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Xuanhua CI,O=Xuanhua,C=US"
+          keytool -list -v -storetype PKCS12 -keystore "$XUANHUA_KEYSTORE_FILE" -storepass "$XUANHUA_KEYSTORE_PASSWORD" -alias "$XUANHUA_KEY_ALIAS"
+          if ! command -v gradle >/dev/null 2>&1 || ! gradle --version | grep -q "Gradle 9.8.2"; then
+            curl --fail --location --retry 3 "https://services.gradle.org/distributions/gradle-9.8.2-bin.zip" -o /tmp/gradle-9.8.2-bin.zip
+            unzip -q -o /tmp/gradle-9.8.2-bin.zip -d /tmp
+            export PATH="/tmp/gradle-9.8.2/bin:$PATH"
+          fi
+          gradle --version
+          gradle --no-daemon --stacktrace --info assembleDebug 2>&1 | tee "$CM_BUILD_DIR/gradle-build.log"
+          cp "$CM_BUILD_DIR/gradle-build.log" gradle-build.log
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt 2>/dev/null | sort | tail -n 1)"
+          if [ -z "$AAPT" ]; then
+            echo "Android aapt tool not found under $SDK_ROOT/build-tools"
+            find "$SDK_ROOT/build-tools" -maxdepth 2 -type f -print || true
+            exit 1
+          fi
+          "$AAPT" dump badging "$APK" | grep -E "^package:.*version(Name|Code)="
+          shasum -a 256 "$APK"
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
+      - gradle-build.log
+      - local.properties
+  xuanhua-ios-simulator:
+    name: Xuanhua iOS Simulator build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install pinned Capacitor dependencies
+        script: npm install --no-audit --no-fund
+      - name: Generate and sync iOS native shell
+        script: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Install Xuanhua native iOS bridge
+        script: |
+          mkdir -p ios/App/App
+          cp native/ios/CapacitorView.swift ios/App/App/CapacitorView.swift
+          test -s ios/App/App/CapacitorView.swift
+          grep -q 'registerPluginInstance(XuanhuaNativePlugin())' ios/App/App/CapacitorView.swift
+      - name: Build iOS Simulator application
+        script: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath "$CM_BUILD_DIR/build/ios-derived" CODE_SIGNING_ALLOWED=NO build
+      - name: Install and launch in iOS Simulator
+        script: |
+          APP_PATH="$(find "$CM_BUILD_DIR/build/ios-derived/Build/Products/Debug-iphonesimulator" -maxdepth 2 -name 'App.app' -print -quit)"
+          DEVICE_ID="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/{print $2; exit}')"
+          test -n "$APP_PATH"
+          test -n "$DEVICE_ID"
+          xcrun simctl boot "$DEVICE_ID" || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
+          xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID"
+          sleep 5
+          xcrun simctl io "$DEVICE_ID" screenshot "$CM_BUILD_DIR/build/xuanhua-ios-simulator.png"
+    artifacts:
+      - build/ios-derived/Build/Products/Debug-iphonesimulator/**/*.app
+      - build/xuanhua-ios-simulator.png

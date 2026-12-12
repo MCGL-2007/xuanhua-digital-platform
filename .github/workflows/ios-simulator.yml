@@ -1,0 +1,81 @@
+name: Build iOS Simulator App
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main", "ios-capacitor-foundation"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios-simulator:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install pinned Capacitor dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate iOS native shell
+        run: npx cap add ios
+      - name: Sync existing Xuanhua web assets
+        run: npx cap sync ios
+      - name: Install Xuanhua native iOS bridge
+        run: |
+          cp native/ios/CapacitorView.swift ios/App/App/CapacitorView.swift
+          test -s ios/App/App/CapacitorView.swift
+          grep -q 'registerPluginInstance(XuanhuaNativePlugin())' ios/App/App/CapacitorView.swift
+      - name: Inspect generated Capacitor 9 iOS integration points
+        run: |
+          echo "=== App source files ==="
+          find ios/App/App -maxdepth 3 -type f | sort
+          echo "=== Capacitor view controller ==="
+          VIEW_FILE="$(find ios/App/App -name 'CapacitorView.swift' -o -name 'CapacitorViewController.swift' -o -name 'ViewController.swift' | head -n 1)"
+          if [ -n "$VIEW_FILE" ]; then
+            echo "FILE=$VIEW_FILE"
+            sed -n '1,240p' "$VIEW_FILE"
+          else
+            echo "No view controller source found"
+          fi
+          echo "=== Swift package manifest ==="
+          sed -n '1,240p' ios/App/CapApp-SPM/Package.swift
+      - name: Build iOS Simulator target without signing
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/XuanhuaDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Install and launch app in iOS Simulator
+        run: |
+          APP_PATH="$(find "$RUNNER_TEMP/XuanhuaDerivedData/Build/Products/Debug-iphonesimulator" -maxdepth 2 -name 'App.app' -print -quit)"
+          DEVICE_ID="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/{print $2; exit}')"
+          test -n "$APP_PATH"
+          test -n "$DEVICE_ID"
+          xcrun simctl boot "$DEVICE_ID" || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
+          xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID"
+          sleep 5
+          xcrun simctl io "$DEVICE_ID" screenshot "$RUNNER_TEMP/xuanhua-ios-simulator.png"
+      - name: Upload simulator build products
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xuanhua-ios-simulator-build
+          path: |
+            ${{ runner.temp }}/XuanhuaDerivedData/Build/Products/Debug-iphonesimulator/
+            ${{ runner.temp }}/xuanhua-ios-simulator.png
+          if-no-files-found: error
+          retention-days: 30

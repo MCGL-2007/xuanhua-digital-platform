@@ -1,0 +1,13 @@
+{
+  "appId": "org.xuanhua.digital",
+  "appName": "玄华数字国家平台",
+  "webDir": "app/src/main/assets",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "automatic",
+    "preferredContentMode": "mobile"
+  },
+  "android": {
+    "backgroundColor": "#101820"
+  }
+}
