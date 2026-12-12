@@ -23,6 +23,7 @@ android {
     signingConfigs {
         stable {
             storeFile signingStoreFile ? file(signingStoreFile) : null
+            storeType 'PKCS12'
             storePassword signingStorePassword
             keyAlias signingKeyAlias
             keyPassword signingKeyPassword
