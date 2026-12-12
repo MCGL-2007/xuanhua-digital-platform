@@ -61,6 +61,11 @@ jobs:
 
           # Validate the keystore first, then verify the expected private-key alias.
           if ! keytool -list -storetype JKS -keystore "$SIGN_DIR/xuanhua-upload-key.jks" -storepass "$XUANHUA_KEYSTORE_PASSWORD" > "$SIGN_DIR/keystore-list.txt" 2> "$SIGN_DIR/keystore-error.txt"; then
+            echo "Decoded signing bundle size: $(stat -c%s "$SIGN_DIR/xuanhua-upload-key.jks") bytes"
+            echo -n "Decoded signing bundle magic: "
+            od -An -tx1 -N4 "$SIGN_DIR/xuanhua-upload-key.jks"
+            echo "Keytool diagnostic (contains no password):"
+            cat "$SIGN_DIR/keystore-error.txt"
             if grep -Eqi 'password was incorrect|keystore was tampered|failed to decrypt' "$SIGN_DIR/keystore-error.txt"; then
               echo "::error::The signing bundle decoded, but the original JKS keystore password was rejected. Check XUANHUA_KEYSTORE_PASSWORD against the original credentials file."
             else
