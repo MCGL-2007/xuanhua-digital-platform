@@ -659,23 +659,30 @@ test('Android in-app updater verifies official release source and APK SHA-256 be
   assert.ok(workflow.includes('SHA-256:'));
 });
 
-test('compact masthead keeps the current official name and aligned language/account controls', () => {
+test('official masthead restores federation identity, emblem and non-overlapping language/account controls', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
   const styles = readFileSync('app/src/main/assets/style.css', 'utf8');
-  const redesign = readFileSync('app/src/main/assets/style-home-portal-v2.css', 'utf8');
-  const hero = html.slice(html.indexOf('<header class="hero xh-cover">'), html.indexOf('</header>'));
-  assert.match(hero, /<span class="masthead-star"/);
-  assert.equal((hero.match(/class="masthead-star"/g) || []).length, 2);
+  const homeStyles = readFileSync('app/src/main/assets/style-home-portal-v2.css', 'utf8');
+  const masthead = readFileSync('app/src/main/assets/style-masthead.css', 'utf8');
+  const hero = html.slice(html.indexOf('<header class="hero xh-cover"'), html.indexOf('</header>'));
+  assert.ok(hero.includes('src="symbols/national-emblem.webp"'));
+  assert.ok(hero.includes('苏维埃属社会主义联邦共和国联盟'));
   assert.ok(hero.includes('玄华社会主义人民联邦共和国'));
-  assert.match(hero, /<div class="masthead-actions">[\s\S]*?<div class="masthead-language">[\s\S]*?<select id="languagePicker"[\s\S]*?<\/div><button class="masthead-account"/);
-  assert.ok(hero.includes('class="masthead-topline"'));
-  assert.ok(styles.includes("style-home-portal-v2.css"));
-  assert.ok(!styles.includes("style-home-redesign.css"));
-  assert.ok(!styles.includes("style-home.css"));
-  assert.ok(redesign.includes('.masthead-topline'));
-  assert.ok(redesign.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));
+  assert.ok(hero.includes('XUANHUA DIGITAL PLATFORM'));
+  assert.ok(hero.includes('玄华数字政务平台'));
+  assert.ok(hero.includes('id="languagePicker"'));
+  assert.ok(hero.includes('id="mastheadAccountStatus"'));
+  assert.ok(hero.includes('class="masthead-identity"'));
+  assert.ok(hero.includes('class="masthead-actions"'));
+  assert.ok(styles.indexOf("style-home-portal-v2.css") < styles.indexOf("style-masthead.css"));
+  assert.ok(styles.includes("style-masthead.css"));
+  assert.ok(masthead.includes('grid-template-columns:minmax(0,1fr) minmax(0,1fr)'));
+  assert.ok(masthead.includes('env(safe-area-inset-top'));
+  assert.ok(masthead.includes('.masthead-emblem'));
+  assert.ok(!homeStyles.includes('.masthead-topline'));
+  assert.ok(!homeStyles.includes('.masthead-account'));
+  assert.ok(!homeStyles.includes('.masthead-mark'));
 });
-
 test('signed-in account page keeps compact account and updater styles in the separated account stylesheet', () => {
   const accounts = readFileSync('app/src/main/assets/js/accounts.js', 'utf8');
   const styles = readFileSync('app/src/main/assets/style-account.css', 'utf8');
@@ -720,18 +727,20 @@ test('citizen registry, applications, wallet balance and ledger load independent
 });
 
 
-test('language picker remains visible and new service directory keeps icon and text columns aligned', () => {
+test('language picker remains visible and service directory layout stays independent from the masthead', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
   const styles = readFileSync('app/src/main/assets/style-home-portal-v2.css', 'utf8');
+  const masthead = readFileSync('app/src/main/assets/style-masthead.css', 'utf8');
   const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
-  const hero = html.slice(html.indexOf('<header class="hero xh-cover">'), html.indexOf('</header>'));
+  const hero = html.slice(html.indexOf('<header class="hero xh-cover"'), html.indexOf('</header>'));
   assert.match(hero, /<select id="languagePicker"/);
   assert.ok(i18n.includes("picker.innerHTML=LANGUAGES.map"));
   assert.ok(i18n.includes("picker.addEventListener('change',()=>applyLanguage(picker.value))"));
-  assert.ok(styles.includes('.masthead-topline'));
+  assert.ok(masthead.includes('.masthead-language select'));
   assert.ok(styles.includes('.home-directory-item>span'));
   assert.ok(styles.includes('.home-directory-item b'));
   assert.ok(styles.includes('grid-template-columns:28px minmax(0,1fr)'));
+  assert.ok(!styles.includes('.masthead-topline'));
 });
 test('every operational workspace has its own contextual navigation header', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');

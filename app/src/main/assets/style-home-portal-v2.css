@@ -6,33 +6,6 @@
 }
 html{background:var(--xh-home-paper)}
 body{background:var(--xh-home-paper)!important;color:var(--xh-home-ink);padding-bottom:calc(var(--xh-nav-height) + env(safe-area-inset-bottom,0px) + 12px)!important}
-.hero.xh-cover{
- box-sizing:border-box!important;position:relative!important;display:block!important;
- min-height:0!important;height:auto!important;padding:12px 16px 13px!important;
- overflow:hidden!important;background:linear-gradient(135deg,#7e1c28,#54131d)!important;
- border:0!important;border-bottom:2px solid #c6a36b!important;
-}
-.hero.xh-cover:before{content:"";position:absolute;inset:7px;border:1px solid rgba(226,199,150,.35);border-radius:12px;pointer-events:none}
-.hero.xh-cover:after{display:none!important}
-.masthead-brand{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;max-width:760px!important;margin:0 auto!important}
-.masthead-topline{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:42px!important}
-.masthead-mark{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;color:#f5dca7!important}
-.masthead-mark b{font-size:21px!important;letter-spacing:5px!important;line-height:1!important}
-.masthead-mark .masthead-star{font-size:16px!important}
-.masthead-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-width:0!important;margin:0!important}
-.masthead-language,.masthead-account{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 9px!important;border:1px solid rgba(244,220,177,.58)!important;border-radius:9px!important;background:rgba(255,250,241,.98)!important;color:#78212b!important;box-shadow:none!important}
-.masthead-language{min-width:88px!important}
-.masthead-language .language-control{display:flex!important;align-items:center!important;gap:5px!important;width:100%!important;height:100%!important;color:#78212b!important;font-size:11px!important}
-.masthead-language .language-control select{width:auto!important;max-width:96px!important;min-width:0!important;height:30px!important;margin:0!important;padding:0 3px!important;border:0!important;background:transparent!important;color:#78212b!important;font-size:11px!important}
-.masthead-account{gap:5px!important;max-width:156px!important;font-size:11px!important;line-height:1.2!important}
-.masthead-account span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-.masthead-account b{flex:0 0 auto!important;font-size:17px!important}
-.masthead-copy{width:100%!important;margin:0!important;text-align:left!important}
-.masthead-copy .eyebrow{margin:0 0 3px!important;color:#e3c48d!important;font-size:8px!important;letter-spacing:1.8px!important}
-.masthead-copy h1{margin:0!important;color:#fff8eb!important;font-size:clamp(15px,4.2vw,19px)!important;font-weight:750!important;line-height:1.35!important;letter-spacing:.4px!important}
-.masthead-copy h1 span{display:inline!important}
-.masthead-copy p{margin:3px 0 0!important;color:#ead9bd!important;font-size:11px!important;letter-spacing:1px!important}
-.masthead-motto{display:none!important}
 #home.page{box-sizing:border-box!important;width:100%!important;max-width:900px!important;margin:0 auto!important;padding:14px 14px 22px!important;background:transparent!important}
 #home section{box-sizing:border-box!important;width:100%!important;margin:0 0 13px!important}
 .home-dashboard-head{padding:5px 1px 0!important}
@@ -98,9 +71,6 @@ body{background:var(--xh-home-paper)!important;color:var(--xh-home-ink);padding-
  .home-directory-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 @media(max-width:380px){
- .hero.xh-cover{padding:10px 12px 11px!important}
- .masthead-mark b{font-size:19px!important}
- .masthead-account{max-width:125px!important;padding:0 7px!important}
  #home.page{padding-left:11px!important;padding-right:11px!important}
  .home-quick-section,.home-task-panel,.home-service-directory,.home-news-panel,.home-platform-status{padding:11px!important}
  .home-quick-grid{gap:8px 2px!important}
