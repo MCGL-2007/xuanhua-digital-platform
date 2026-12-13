@@ -88,3 +88,22 @@
 .official-review-history>summary{cursor:pointer;color:#6a332b;font-weight:700;padding:8px 2px}
 .official-review-history>.stack{display:grid;gap:10px;margin-top:10px}
 .official-review-history .citizen-application-record{padding:12px;border:1px solid #eadfd3;border-radius:10px;background:#fff}
+
+
+/* Application settings and dedicated diagnostics screens */
+.settings-section-heading{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line,#e7e3df)}
+.settings-section-heading>small{display:block;color:var(--muted,#777);font-size:10px;letter-spacing:.14em;font-weight:700}
+.settings-section-heading h3{margin:5px 0 4px;font-size:18px}
+.settings-section-heading p{margin:0;color:var(--muted,#777);font-size:13px;line-height:1.6}
+.settings-navigation-row{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:14px 4px;border:0;border-radius:12px;background:transparent;color:inherit;cursor:pointer}
+.settings-navigation-row:active{background:rgba(120,80,70,.07)}
+.settings-navigation-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:rgba(125,48,48,.09);color:#853b3b;font-size:23px}
+.settings-navigation-row>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.settings-navigation-row b{font-size:15px}
+.settings-navigation-row small{font-size:12px;color:var(--muted,#777);line-height:1.5}
+.settings-navigation-row strong{font-size:23px;color:var(--muted,#888);font-weight:400}
+.diagnostics-intro>p{font-size:14px;line-height:1.8;color:var(--text,#393633)}
+.diagnostics-privacy-note{display:flex;flex-direction:column;gap:6px;margin:18px 0;padding:14px;border-radius:12px;background:rgba(115,103,83,.08);font-size:13px;line-height:1.7}
+.diagnostics-privacy-note b{font-size:14px}
+.diagnostics-privacy-note span{color:var(--muted,#69645f)}
+.diagnostics-export-button{width:100%;margin:8px 0 4px;min-height:48px}
