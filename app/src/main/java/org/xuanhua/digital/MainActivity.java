@@ -122,9 +122,13 @@ public class MainActivity extends Activity {
                 }
                 String detail = "timestamp=" + timestamp
                     + ", process=" + exit.getProcessName()
+                    + ", exitedPid=" + exit.getPid()
                     + ", reason=" + reasonName
+                    + ", rawReason=" + exit.getReason()
                     + ", status=" + exit.getStatus()
                     + ", importance=" + exit.getImportance()
+                    + ", packageUid=" + exit.getPackageUid()
+                    + ", definingUid=" + exit.getDefiningUid()
                     + ", pssKb=" + exit.getPss()
                     + ", rssKb=" + exit.getRss()
                     + ", description=" + exit.getDescription();
@@ -179,7 +183,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         installCrashHandler();
         recordHistoricalProcessExits();
-        logDiagnostic("APP_CREATE", "process=" + android.os.Process.myPid() + ", version=" + getAppVersion());
+        logDiagnostic("APP_CREATE", "process=" + android.os.Process.myPid() + ", processName=" + getApplicationInfo().processName + ", uid=" + android.os.Process.myUid() + ", version=" + getAppVersion());
         pendingAuthUri=getIntent()!=null?getIntent().getData():null;
         importDir=new File(getFilesDir(),"imports"); if(!importDir.exists()) importDir.mkdirs();
         assetLoader = new WebViewAssetLoader.Builder()
