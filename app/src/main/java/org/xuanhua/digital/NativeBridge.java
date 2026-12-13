@@ -13,6 +13,8 @@ public final class NativeBridge {
 private final MainActivity host;
 public NativeBridge(MainActivity host) { this.host = host; }
     @JavascriptInterface public String getAppVersion(){return host.getAppVersion();}
+    @JavascriptInterface public void logDiagnostic(String event,String detail){host.logDiagnostic(event,detail);}
+    @JavascriptInterface public void exportDiagnostics(){host.runOnUiThread(()->host.exportDiagnosticReport());}
     @JavascriptInterface public String startApkUpdate(String url,String sha,String version){try{return host.startApkUpdate(url,sha,version);}catch(Exception e){return "ERROR:"+e.getMessage();}}
     @JavascriptInterface public String getApkUpdateStatus(){return host.getApkUpdateStatus();}
     @JavascriptInterface public String installDownloadedApk(){host.runOnUiThread(()->{String result=host.installDownloadedApk();if(host.webView!=null){String callback="window.onNativeApkInstallResult&&window.onNativeApkInstallResult("+JSONObject.quote(result)+")";host.webView.evaluateJavascript(callback,null);}});return "INSTALL_REQUESTED";}

@@ -23,6 +23,7 @@ function renderPageContext(id){
 }
 function openPage(id,options={}){
  if(!_pages.includes(id))return false;
+ try{if(window.NativeBridge&&NativeBridge.logDiagnostic)NativeBridge.logDiagnostic('PAGE_NAV',String(xhCurrentPage)+' -> '+String(id));}catch(_){}
  const replace=options&&options.replace===true;
  if(id===xhCurrentPage&&!replace){window.scrollTo({top:0,behavior:'smooth'});return true}
  if(replace){xhPageStack[xhPageStack.length-1]=id}

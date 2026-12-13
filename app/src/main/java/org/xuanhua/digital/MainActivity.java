@@ -38,8 +38,96 @@ public class MainActivity extends Activity {
     private boolean pageReady=false;
     File importDir;
     private WebViewAssetLoader assetLoader;
+
+    private File diagnosticsFile;
+    private static final long MAX_DIAGNOSTIC_BYTES = 512L * 1024L;
+    private void installCrashHandler(){
+        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            StringWriter trace = new StringWriter();
+            error.printStackTrace(new PrintWriter(trace));
+            logDiagnostic("JAVA_UNCAUGHT", "thread=" + thread.getName() + "\n" + trace);
+            if (previous != null) previous.uncaughtException(thread, error);
+        });
+    }
+    public synchronized void logDiagnostic(String event, String detail){
+        try {
+            if (diagnosticsFile == null) diagnosticsFile = new File(getFilesDir(), "xuanhua-diagnostics.log");
+            if (diagnosticsFile.exists() && diagnosticsFile.length() > MAX_DIAGNOSTIC_BYTES) {
+                File previous = new File(getFilesDir(), "xuanhua-diagnostics.previous.log");
+                if (previous.exists()) previous.delete();
+                diagnosticsFile.renameTo(previous);
+            }
+            String safe = detail == null ? "" : detail;
+            safe = safe.replaceAll("(?i)(access_token|refresh_token|password|apikey|api_key|authorization)(\\s*[:=]\\s*)[^\\s,;]+", "$1$2[REDACTED]");
+            safe = safe.replaceAll("(?i)bearer\\s+[^\\s]+", "Bearer [REDACTED]");
+            safe = safe.replaceAll("\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b", "[JWT REDACTED]");
+            safe = safe.replaceAll("(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", "[EMAIL REDACTED]");
+            if (safe.length() > 6000) safe = safe.substring(0, 6000) + " [TRUNCATED]";
+            Runtime runtime = Runtime.getRuntime();
+            long heapUsedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
+            long heapFreeMb = runtime.freeMemory() / (1024L * 1024L);
+            long heapMaxMb = runtime.maxMemory() / (1024L * 1024L);
+            long availableRamMb = -1L;
+            boolean systemLowMemory = false;
+            try {
+                android.app.ActivityManager manager = (android.app.ActivityManager)getSystemService(ACTIVITY_SERVICE);
+                if (manager != null) {
+                    android.app.ActivityManager.MemoryInfo memoryInfo = new android.app.ActivityManager.MemoryInfo();
+                    manager.getMemoryInfo(memoryInfo);
+                    availableRamMb = memoryInfo.availMem / (1024L * 1024L);
+                    systemLowMemory = memoryInfo.lowMemory;
+                }
+            } catch (Exception ignored) {}
+            String safeEvent = event == null ? "UNKNOWN" : event.replaceAll("[^A-Za-z0-9_]", "_");
+            String line = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", java.util.Locale.ROOT).format(new java.util.Date())
+                + " | " + safeEvent + " | heapUsedMb=" + heapUsedMb + ", heapFreeMb=" + heapFreeMb + ", heapMaxMb=" + heapMaxMb
+                + ", availableRamMb=" + availableRamMb + ", systemLowMemory=" + systemLowMemory
+                + " | " + safe.replace("\r", "").replace("\n", " ⏎ ") + "\n";
+            try (FileOutputStream out = new FileOutputStream(diagnosticsFile, true)) {
+                out.write(line.getBytes("UTF-8"));
+            }
+        } catch (Exception e) { Log.e("XuanhuaDiagnostics", "Unable to write diagnostic record", e); }
+    }
+    public void exportDiagnosticReport(){
+        try {
+            logDiagnostic("REPORT_EXPORT", "User requested diagnostic export");
+            File source = diagnosticsFile == null ? new File(getFilesDir(), "xuanhua-diagnostics.log") : diagnosticsFile;
+            File targetDir = getExternalFilesDir(null);
+            if (targetDir == null) throw new IOException("无法访问应用导出目录");
+            File target = new File(targetDir, "xuanhua-diagnostics.txt");
+            try (FileOutputStream out = new FileOutputStream(target)) {
+                String header = "玄华数字国家平台故障诊断报告\n应用版本：" + getAppVersion()
+                    + "\nAndroid：" + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")"
+                    + "\n设备：" + Build.MANUFACTURER + " " + Build.MODEL + "\n\n";
+                out.write(header.getBytes("UTF-8"));
+                if (source.isFile()) try (InputStream in = new FileInputStream(source)) {
+                    byte[] buffer = new byte[8192]; int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+                File previous = new File(getFilesDir(), "xuanhua-diagnostics.previous.log");
+                if (previous.isFile()) try (InputStream in = new FileInputStream(previous)) {
+                    out.write("\n--- 较早记录 ---\n".getBytes("UTF-8"));
+                    byte[] buffer = new byte[8192]; int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+            }
+            Uri reportUri = FileProvider.getUriForFile(this, getPackageName() + ".provider", target);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_STREAM, reportUri);
+            send.putExtra(Intent.EXTRA_SUBJECT, "玄华 App 故障诊断报告");
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(android.content.ClipData.newUri(getContentResolver(), target.getName(), reportUri));
+            startActivity(Intent.createChooser(send, "选择分享故障诊断报告"));
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, "导出诊断报告失败：" + (e.getMessage()==null?"未知错误":e.getMessage()), android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        installCrashHandler();
+        logDiagnostic("APP_CREATE", "process=" + android.os.Process.myPid() + ", version=" + getAppVersion());
         pendingAuthUri=getIntent()!=null?getIntent().getData():null;
         importDir=new File(getFilesDir(),"imports"); if(!importDir.exists()) importDir.mkdirs();
         assetLoader = new WebViewAssetLoader.Builder()
@@ -60,6 +148,7 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url){
                 super.onPageFinished(view,url);
                 pageReady=true;
+                logDiagnostic("PAGE_FINISHED", url);
                 // A successful page load clears the renderer recovery guard.
                 getPreferences(0).edit()
                     .putInt("xh_renderer_recovery_count", 0)
@@ -72,6 +161,7 @@ public class MainActivity extends Activity {
                 int priority = detail == null ? -1 : detail.rendererPriorityAtExit();
                 Log.e("XuanhuaWebView", "WebView renderer exited; crashed=" + crashed
                     + ", priority=" + priority);
+                logDiagnostic("WEBVIEW_RENDERER_GONE", "crashed=" + crashed + ", priority=" + priority);
                 pageReady = false;
                 if (webView != null) {
                     webView = null;
@@ -147,6 +237,10 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new NativeBridge(this),"NativeBridge"); setContentView(webView);
         webView.loadUrl("https://" + WebViewAssetLoader.DEFAULT_DOMAIN + "/assets/index.html");
     }
+    @Override protected void onResume(){ super.onResume(); logDiagnostic("ACTIVITY_RESUME", ""); }
+    @Override protected void onPause(){ logDiagnostic("ACTIVITY_PAUSE", ""); super.onPause(); }
+    @Override public void onLowMemory(){ super.onLowMemory(); logDiagnostic("LOW_MEMORY", "onLowMemory callback"); }
+    @Override public void onTrimMemory(int level){ super.onTrimMemory(level); logDiagnostic("TRIM_MEMORY", "level=" + level); }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent);
         setIntent(intent);
