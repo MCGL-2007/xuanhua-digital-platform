@@ -62,6 +62,7 @@ jobs:
           XUANHUA_KEY_PASSWORD="$(printf '%s' "$XUANHUA_KEY_PASSWORD" | tr -d '[:space:]')"
           echo "::add-mask::$XUANHUA_KEYSTORE_PASSWORD"
           echo "::add-mask::$XUANHUA_KEY_PASSWORD"
+          echo "Signing secret lengths (characters): store=${#XUANHUA_KEYSTORE_PASSWORD}, key=${#XUANHUA_KEY_PASSWORD}; expected: 32 each."
                     # The original JKS signing key is validated with its configured store password.
           if [ "$XUANHUA_KEYSTORE_PASSWORD" != "$XUANHUA_KEY_PASSWORD" ]; then
             echo "::error::The configured JKS store password and key password do not match. Check both against the original credentials file."
