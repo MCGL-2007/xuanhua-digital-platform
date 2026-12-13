@@ -25,7 +25,7 @@ jobs:
       - name: Locate Android SDK manager
         shell: bash
         run: |
-          SDKMANAGER="$(find "\${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
+          SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
           if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
             echo "::error::Android SDK manager was not found on the GitHub runner."
             exit 1
@@ -37,7 +37,7 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
-          PLATFORMS_DIR="\${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms"
+          PLATFORMS_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms"
           if [ -d "$PLATFORMS_DIR/android-37.0" ] && [ ! -e "$PLATFORMS_DIR/android-37" ]; then
             ln -s android-37.0 "$PLATFORMS_DIR/android-37"
           fi
