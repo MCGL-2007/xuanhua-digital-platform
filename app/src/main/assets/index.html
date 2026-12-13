@@ -384,6 +384,7 @@
 <div class="hint">会议记录保存在玄华云端。会议状态由数据库程序守卫约束，正式通知、召开、纪要和归档须依次办理；关键操作写入审计日志。</div></section>
 <section id="voting" class="page"><div class="voting-banner"><button class="back" onclick="goHome()">‹ 返回首页</button><div class="eyebrow">NATIONAL DELIBERATION & VOTING</div><h2>国家在线表决厅</h2><p>议题发布 · 账户实名参与 · 云端计票 · 结果归档</p></div><div class="voting-trust-strip"><span>云端记录</span><span>每账户每议题一票</span><span>权限控制</span><span>结果实时汇总</span></div><div class="vote-compose"><div class="vote-compose-heading"><div><small>NEW MOTION</small><h3>提交表决议题</h3></div><span class="vote-compose-mark">议事程序</span></div><label>议题标题</label><input id="voteTitle" maxlength="120" placeholder="例如：关于通过国家档案管理办法的议案"><label>议题说明</label><textarea id="voteDescription" maxlength="1500" placeholder="说明议题背景、审议事项及拟作出的决定"></textarea><label>表决选项（每行一个，2—6项）</label><textarea id="voteOptions" class="vote-options-input" maxlength="360" placeholder="赞成\n反对\n弃权"></textarea><button class="primary" onclick="createDemoVote()">提交议题</button><p id="voteStatus" class="status"></p></div><div class="vote-filter"><b>表决议题与结果</b><select id="voteFilter" onchange="renderDemoVotes()"><option value="open">进行中</option><option value="closed">已结束</option><option value="all">全部议题</option></select></div><div id="demoVoteList"></div><div class="hint">每个登录账户对同一议题仅能提交一票。投票记录与汇总结果保存在玄华云端；已结束议题只读，操作受议会管理权限和数据库行级安全策略约束。</div></section>
 <section id="archive" class="page"><div class="archive-banner"><button class="back" onclick="goHome()">‹ 返回首页</button><div class="eyebrow">NATIONAL ARCHIVES</div><h2>国家档案馆</h2><p>法律典章 · 国家公文 · 机构资料 · 历史记录</p></div><div class="archive-search"><input id="archiveSearch" placeholder="搜索档案名称或关键词…" oninput="renderArchive()"><select id="archiveCategory" onchange="renderArchive()"><option value="all">全部档案类别</option><option value="law">法律法规</option><option value="official_doc">国家公文</option><option value="notice">政务公告</option><option value="institution">机构档案</option><option value="symbol">国家象征</option><option value="personal">个人档案</option><option value="historical">历史资料</option><option value="study">学习资料</option><option value="other">其他资料</option></select><select id="archiveInstitutionFilter" onchange="renderArchive()"><option value="">全部所属机构</option></select></div><div id="archiveSummary" class="archive-summary"></div><div class="archive-shelf"><div class="archive-shelf-head"><b>档案目录</b><span id="archiveCount">正在读取</span></div><div id="archiveList"></div></div><div class="hint">只显示当前平台已登记且当前账户有权读取的资料；未录入的历史文件不会自动生成。</div></section><section id="communications" class="page"><div class="comms-banner"><button class="back" onclick="goHome()">‹ 返回首页</button><div class="eyebrow">INSTITUTIONAL CORRESPONDENCE</div><h2>机构内部通讯</h2><p>内部通知 · 工作联络 · 部门协同</p><div id="commsIdentity">正在读取账户部门信息…</div></div><div class="comms-compose"><h3>发布部门内部消息</h3><label>消息标题</label><input id="commsTitle" maxlength="120" placeholder="填写工作通知标题"><label>消息内容</label><textarea id="commsBody" maxlength="3000" placeholder="填写工作安排、情况通报或部门协同事项"></textarea><button class="primary" onclick="sendDepartmentMessage()">发送至本部门</button><p id="commsStatus" class="status"></p></div><div class="comms-toolbar"><b>部门收文 / 发文</b><button onclick="loadDepartmentMessages()">刷新</button></div><div id="commsList"></div><div class="hint">该模块仅向账户资料中已由管理员配置所属部门的用户开放；部门消息由云端权限策略隔离。没有部门归属的账户不能发送部门内部消息。</div></section></main>
+<button id="xhDiagnosticExport" type="button" aria-label="导出故障诊断报告" style="position:fixed;right:12px;bottom:82px;z-index:10001;border:1px solid #b98b8b;border-radius:20px;background:#fff;color:#7b2028;padding:9px 13px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.16)" onclick="if(window.NativeBridge&&NativeBridge.exportDiagnostics){NativeBridge.exportDiagnostics()}else{alert('当前环境不支持导出诊断报告')}">导出诊断</button>
 <nav class="bottom-nav" aria-label="主导航">
   <button class="selected" data-page="home" onclick="openPage('home')"><span aria-hidden="true">⌂</span><b>首页</b></button>
   <button data-page="workbench" onclick="openPage('workbench')"><span aria-hidden="true">▦</span><b>工作台</b></button>
@@ -395,6 +396,24 @@
 </nav>
 <div id="modal" class="modal" onclick="if(event.target===this)closeDetail()"><div class="dialog"><button class="close" onclick="closeDetail()">×</button><h2 id="modal-title"></h2><p id="modal-text"></p><button class="confirm" onclick="closeDetail()">关闭</button></div></div>
 
+<script>
+(function(){
+  function record(kind, detail){
+    try { if(window.NativeBridge && NativeBridge.logDiagnostic) NativeBridge.logDiagnostic(kind, String(detail || '').slice(0,5000)); } catch (_) {}
+  }
+  window.addEventListener('error', function(event){
+    record('JS_ERROR', (event.message || 'unknown') + ' @ ' + (event.filename || '') + ':' + (event.lineno || 0) + ':' + (event.colno || 0) + (event.error && event.error.stack ? '\\n' + event.error.stack : ''));
+  });
+  window.addEventListener('unhandledrejection', function(event){
+    var reason = event.reason;
+    record('JS_UNHANDLED_REJECTION', reason && reason.stack ? reason.stack : String(reason));
+  });
+  document.addEventListener('DOMContentLoaded', function(){
+    var button=document.getElementById('xhDiagnosticExport');
+    if(button) button.addEventListener('click',function(){record('DIAGNOSTIC_BUTTON','Tapped export');});
+  });
+})();
+</script>
 <script src="js/platform.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/app-updater.js"></script>
