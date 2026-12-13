@@ -8,18 +8,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero xh-cover">
+<header class="hero xh-cover" aria-label="玄华数字政务平台">
   <div class="masthead-brand">
-    <div class="masthead-topline">
+    <div class="masthead-identity">
+      <img class="masthead-emblem" src="symbols/national-emblem.webp" alt="玄华国徽">
       <div class="masthead-mark" aria-label="玄华"><span class="masthead-star" aria-hidden="true">★</span><b>玄华</b><span class="masthead-star" aria-hidden="true">★</span></div>
-      <div class="masthead-actions">
-        <div class="masthead-language"><label class="language-control" aria-label="Language"><span>文/A</span><select id="languagePicker" aria-label="语言"></select></label></div><button class="masthead-account" type="button" onclick="openPage('admin')"><span id="mastheadAccountStatus">账户登录</span><b>›</b></button>
-      </div>
     </div>
     <div class="masthead-copy">
       <div class="eyebrow">XUANHUA DIGITAL PLATFORM</div>
+      <p class="masthead-union-title">苏维埃属社会主义联邦共和国联盟</p>
       <h1><span>玄华社会主义人民联邦共和国</span></h1>
-      <p data-i18n="brand.title">玄华数字政务平台</p>
+      <p class="masthead-platform-title" data-i18n="brand.title">玄华数字政务平台</p>
+    </div>
+    <div class="masthead-actions" aria-label="语言与账户">
+      <label class="masthead-language" aria-label="语言选择"><span aria-hidden="true">文/A</span><select id="languagePicker" aria-label="语言"></select><b aria-hidden="true">⌄</b></label>
+      <button class="masthead-account" type="button" onclick="openPage('admin')"><span id="mastheadAccountStatus">账户登录</span><b aria-hidden="true">›</b></button>
     </div>
   </div>
 </header>
