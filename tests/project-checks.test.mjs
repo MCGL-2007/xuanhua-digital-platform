@@ -727,18 +727,20 @@ test('citizen registry, applications, wallet balance and ledger load independent
 });
 
 
-test('language picker remains visible and new service directory keeps icon and text columns aligned', () => {
+test('language picker remains visible and service directory layout stays independent from the masthead', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
   const styles = readFileSync('app/src/main/assets/style-home-portal-v2.css', 'utf8');
+  const masthead = readFileSync('app/src/main/assets/style-masthead.css', 'utf8');
   const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
-  const hero = html.slice(html.indexOf('<header class="hero xh-cover">'), html.indexOf('</header>'));
+  const hero = html.slice(html.indexOf('<header class="hero xh-cover"'), html.indexOf('</header>'));
   assert.match(hero, /<select id="languagePicker"/);
   assert.ok(i18n.includes("picker.innerHTML=LANGUAGES.map"));
   assert.ok(i18n.includes("picker.addEventListener('change',()=>applyLanguage(picker.value))"));
-  assert.ok(styles.includes('.masthead-topline'));
+  assert.ok(masthead.includes('.masthead-language select'));
   assert.ok(styles.includes('.home-directory-item>span'));
   assert.ok(styles.includes('.home-directory-item b'));
   assert.ok(styles.includes('grid-template-columns:28px minmax(0,1fr)'));
+  assert.ok(!styles.includes('.masthead-topline'));
 });
 test('every operational workspace has its own contextual navigation header', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
