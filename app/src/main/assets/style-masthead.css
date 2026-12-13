@@ -3,7 +3,7 @@
 body>header.hero.xh-cover{
  position:relative!important;isolation:isolate!important;display:block!important;
  box-sizing:border-box!important;width:100%!important;min-height:0!important;height:auto!important;
- margin:0!important;padding:54px 16px 19px!important;overflow:hidden!important;
+ margin:0!important;padding:max(54px,env(safe-area-inset-top,0px)) 16px 19px!important;overflow:hidden!important;
  color:#fff8eb!important;border:0!important;border-bottom:2px solid #c6a36b!important;
  background:radial-gradient(ellipse at 50% 10%,rgba(220,177,105,.24),transparent 48%),linear-gradient(145deg,#7b1b27 0%,#64151f 58%,#4d1019 100%)!important;
 }
