@@ -1,4 +1,5 @@
 name: Build Android APK
+# Trigger a fresh verification after signing-secret correction.
 
 on:
   push:
