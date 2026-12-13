@@ -672,6 +672,12 @@ test('official masthead restores federation identity, emblem and non-overlapping
   assert.ok(hero.includes('玄华数字政务平台'));
   assert.ok(hero.includes('id="languagePicker"'));
   assert.ok(hero.includes('id="mastheadAccountStatus"'));
+  assert.ok(hero.includes('class="masthead-account-icon"'));
+  assert.ok(hero.includes('登录 / 注册'));
+  assert.ok(masthead.includes('padding:max(54px,env(safe-area-inset-top,0px)) 16px 19px!important'));
+  assert.ok(masthead.includes('visibility:visible!important'));
+  assert.ok(!readFileSync('app/src/main/assets/style-mobile-portal-fix.css', 'utf8').includes('.masthead-account'));
+  assert.ok(readFileSync('app/src/main/assets/js/accounts.js', 'utf8').includes("masthead.textContent='登录 / 注册'"));
   assert.ok(hero.includes('class="masthead-identity"'));
   assert.ok(hero.includes('class="masthead-actions"'));
   assert.ok(styles.indexOf("style-home-portal-v2.css") < styles.indexOf("style-masthead.css"));

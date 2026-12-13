@@ -1,4 +1,4 @@
-/* Shared seven-item bottom navigation only. Home and masthead styles live in style-home-portal-v2.css. */
+/* Shared seven-item bottom navigation only. Masthead rules live in style-masthead.css. */
 .bottom-nav{
  box-sizing:border-box!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;
  z-index:50!important;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
@@ -21,8 +21,6 @@
 .bottom-nav button.selected b{font-weight:800!important}
 .bottom-nav button:focus-visible{outline:2px solid #bd985e!important;outline-offset:-2px!important}
 @media(max-width:380px){
- .hero.xh-cover .masthead-brand>.masthead-actions{gap:7px!important}
- .hero.xh-cover .masthead-actions>.masthead-language,.hero.xh-cover .masthead-actions>.masthead-account{min-height:43px!important;height:43px!important;padding:0 6px!important}
  .bottom-nav{padding-left:2px!important;padding-right:2px!important}
  .bottom-nav button{gap:2px!important}
  .bottom-nav button span{font-size:17px!important}
