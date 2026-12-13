@@ -89,6 +89,57 @@ public class MainActivity extends Activity {
             }
         } catch (Exception e) { Log.e("XuanhuaDiagnostics", "Unable to write diagnostic record", e); }
     }
+    private void recordHistoricalProcessExits(){
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
+        try {
+            android.app.ActivityManager manager =
+                (android.app.ActivityManager)getSystemService(ACTIVITY_SERVICE);
+            if (manager == null) return;
+            long lastRecorded = getPreferences(0).getLong("xh_last_exit_reason_timestamp", 0L);
+            long newestRecorded = lastRecorded;
+            java.util.List<android.app.ApplicationExitInfo> exits =
+                manager.getHistoricalProcessExitReasons(getPackageName(), 0, 10);
+            for (android.app.ApplicationExitInfo exit : exits) {
+                if (exit == null) continue;
+                long timestamp = exit.getTimestamp();
+                if (timestamp <= lastRecorded) continue;
+                String reasonName;
+                switch (exit.getReason()) {
+                    case android.app.ApplicationExitInfo.REASON_ANR: reasonName = "ANR"; break;
+                    case android.app.ApplicationExitInfo.REASON_CRASH: reasonName = "JAVA_CRASH"; break;
+                    case android.app.ApplicationExitInfo.REASON_CRASH_NATIVE: reasonName = "NATIVE_CRASH"; break;
+                    case android.app.ApplicationExitInfo.REASON_LOW_MEMORY: reasonName = "SYSTEM_LOW_MEMORY"; break;
+                    case android.app.ApplicationExitInfo.REASON_SIGNALED: reasonName = "SIGNAL"; break;
+                    case android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: reasonName = "EXCESSIVE_RESOURCE"; break;
+                    case android.app.ApplicationExitInfo.REASON_USER_REQUESTED: reasonName = "USER_REQUESTED"; break;
+                    case android.app.ApplicationExitInfo.REASON_USER_STOPPED: reasonName = "USER_STOPPED"; break;
+                    case android.app.ApplicationExitInfo.REASON_DEPENDENCY_DIED: reasonName = "DEPENDENCY_DIED"; break;
+                    case android.app.ApplicationExitInfo.REASON_FREEZER: reasonName = "FREEZER"; break;
+                    case android.app.ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE: reasonName = "PACKAGE_STATE_CHANGE"; break;
+                    case android.app.ApplicationExitInfo.REASON_PACKAGE_UPDATED: reasonName = "PACKAGE_UPDATED"; break;
+                    case android.app.ApplicationExitInfo.REASON_EXIT_SELF: reasonName = "EXIT_SELF"; break;
+                    default: reasonName = "OTHER_" + exit.getReason(); break;
+                }
+                String detail = "timestamp=" + timestamp
+                    + ", process=" + exit.getProcessName()
+                    + ", reason=" + reasonName
+                    + ", status=" + exit.getStatus()
+                    + ", importance=" + exit.getImportance()
+                    + ", pssKb=" + exit.getPss()
+                    + ", rssKb=" + exit.getRss()
+                    + ", description=" + exit.getDescription();
+                logDiagnostic("PREVIOUS_PROCESS_EXIT", detail);
+                if (timestamp > newestRecorded) newestRecorded = timestamp;
+            }
+            if (newestRecorded > lastRecorded) {
+                getPreferences(0).edit()
+                    .putLong("xh_last_exit_reason_timestamp", newestRecorded)
+                    .apply();
+            }
+        } catch (Exception e) {
+            logDiagnostic("EXIT_REASON_QUERY_FAILED", e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+    }
     public void exportDiagnosticReport(){
         try {
             logDiagnostic("REPORT_EXPORT", "User requested diagnostic export");
@@ -127,6 +178,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         installCrashHandler();
+        recordHistoricalProcessExits();
         logDiagnostic("APP_CREATE", "process=" + android.os.Process.myPid() + ", version=" + getAppVersion());
         pendingAuthUri=getIntent()!=null?getIntent().getData():null;
         importDir=new File(getFilesDir(),"imports"); if(!importDir.exists()) importDir.mkdirs();
