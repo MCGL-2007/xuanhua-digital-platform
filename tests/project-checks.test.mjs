@@ -733,7 +733,7 @@ test('signed-in account page hides the empty login shell and uses compact update
   assert.ok(styles.includes('#admin .app-update-panel .status{min-height:0'));
   assert.ok(styles.includes('#home .home-service-group>summary.home-group-heading::-webkit-details-marker{display:none}'));
   assert.ok(gradle.includes('System.getenv("XH_BUILD_NUMBER")'));
-  assert.ok(gradle.includes('100000 + ciBuildNumber'));
+  assert.ok(gradle.includes('500000 + ciBuildNumber'));
   assert.ok(gradle.includes('versionCode ciVersionCode'));
   assert.ok(gradle.includes('versionName ciVersionName'));
   const workflow = readFileSync('.github/workflows/android-apk.yml', 'utf8');
@@ -823,7 +823,7 @@ test('README documents the same dynamic APK version scheme as Gradle and CI', ()
   const readmeVersion = readme.match(/1\.(\d+)\.<构建编号>/);
   const gradleVersion = gradle.match(/ciVersionName = "1\.(\d+)\.\$\{ciBuildNumber\}"/);
   assert.ok(readmeVersion && gradleVersion && readmeVersion[1] === gradleVersion[1], 'README and Gradle must use the same version series');
-  assert.ok(gradle.includes('ciVersionCode = 100000 + ciBuildNumber'));
+  assert.ok(gradle.includes('ciVersionCode = 500000 + ciBuildNumber'));
   assert.ok(workflow.includes('GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT'));
   assert.ok(workflow.includes('APK version mismatch'));
 });
