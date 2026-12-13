@@ -62,8 +62,14 @@ public class MainActivity extends Activity {
             safe = safe.replaceAll("(?i)(access_token|refresh_token|password|apikey|api_key|authorization)(\\s*[:=]\\s*)[^\\s,;]+", "$1$2[REDACTED]");
             safe = safe.replaceAll("(?i)bearer\\s+[^\\s]+", "Bearer [REDACTED]");
             if (safe.length() > 6000) safe = safe.substring(0, 6000) + " [TRUNCATED]";
+            Runtime runtime = Runtime.getRuntime();
+            long heapUsedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
+            long heapFreeMb = runtime.freeMemory() / (1024L * 1024L);
+            long heapMaxMb = runtime.maxMemory() / (1024L * 1024L);
+            String safeEvent = event == null ? "UNKNOWN" : event.replaceAll("[^A-Za-z0-9_]", "_");
             String line = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", java.util.Locale.ROOT).format(new java.util.Date())
-                + " | " + event + " | " + safe.replace("\r", "").replace("\n", " ⏎ ") + "\n";
+                + " | " + safeEvent + " | heapUsedMb=" + heapUsedMb + ", heapFreeMb=" + heapFreeMb + ", heapMaxMb=" + heapMaxMb
+                + " | " + safe.replace("\r", "").replace("\n", " ⏎ ") + "\n";
             try (FileOutputStream out = new FileOutputStream(diagnosticsFile, true)) {
                 out.write(line.getBytes("UTF-8"));
             }
