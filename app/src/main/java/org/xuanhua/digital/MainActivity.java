@@ -61,14 +61,28 @@ public class MainActivity extends Activity {
             String safe = detail == null ? "" : detail;
             safe = safe.replaceAll("(?i)(access_token|refresh_token|password|apikey|api_key|authorization)(\\s*[:=]\\s*)[^\\s,;]+", "$1$2[REDACTED]");
             safe = safe.replaceAll("(?i)bearer\\s+[^\\s]+", "Bearer [REDACTED]");
+            safe = safe.replaceAll("\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b", "[JWT REDACTED]");
+            safe = safe.replaceAll("(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", "[EMAIL REDACTED]");
             if (safe.length() > 6000) safe = safe.substring(0, 6000) + " [TRUNCATED]";
             Runtime runtime = Runtime.getRuntime();
             long heapUsedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L);
             long heapFreeMb = runtime.freeMemory() / (1024L * 1024L);
             long heapMaxMb = runtime.maxMemory() / (1024L * 1024L);
+            long availableRamMb = -1L;
+            boolean systemLowMemory = false;
+            try {
+                android.app.ActivityManager manager = (android.app.ActivityManager)getSystemService(ACTIVITY_SERVICE);
+                if (manager != null) {
+                    android.app.ActivityManager.MemoryInfo memoryInfo = new android.app.ActivityManager.MemoryInfo();
+                    manager.getMemoryInfo(memoryInfo);
+                    availableRamMb = memoryInfo.availMem / (1024L * 1024L);
+                    systemLowMemory = memoryInfo.lowMemory;
+                }
+            } catch (Exception ignored) {}
             String safeEvent = event == null ? "UNKNOWN" : event.replaceAll("[^A-Za-z0-9_]", "_");
             String line = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", java.util.Locale.ROOT).format(new java.util.Date())
                 + " | " + safeEvent + " | heapUsedMb=" + heapUsedMb + ", heapFreeMb=" + heapFreeMb + ", heapMaxMb=" + heapMaxMb
+                + ", availableRamMb=" + availableRamMb + ", systemLowMemory=" + systemLowMemory
                 + " | " + safe.replace("\r", "").replace("\n", " ⏎ ") + "\n";
             try (FileOutputStream out = new FileOutputStream(diagnosticsFile, true)) {
                 out.write(line.getBytes("UTF-8"));
