@@ -195,7 +195,12 @@ jobs:
         shell: bash
         run: |
           yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
+          # Android SDK publishes API 37 under android-37.0; AGP looks up android-37.
+          PLATFORMS_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms"
+          if [ -d "$PLATFORMS_DIR/android-37.0" ] && [ ! -e "$PLATFORMS_DIR/android-37" ]; then
+            ln -s android-37.0 "$PLATFORMS_DIR/android-37"
+          fi
 
       - name: Set up Gradle 9.6.0 (minimum compatible with AGP 9.4)
         uses: gradle/actions/setup-gradle@v4
