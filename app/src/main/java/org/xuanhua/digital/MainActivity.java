@@ -112,7 +112,14 @@ public class MainActivity extends Activity {
                     while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
                 }
             }
-            shareFile(target, "text/plain");
+            Uri reportUri = FileProvider.getUriForFile(this, getPackageName() + ".provider", target);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_STREAM, reportUri);
+            send.putExtra(Intent.EXTRA_SUBJECT, "玄华 App 故障诊断报告");
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(android.content.ClipData.newUri(getContentResolver(), target.getName(), reportUri));
+            startActivity(Intent.createChooser(send, "选择分享故障诊断报告"));
         } catch (Exception e) {
             android.widget.Toast.makeText(this, "导出诊断报告失败：" + (e.getMessage()==null?"未知错误":e.getMessage()), android.widget.Toast.LENGTH_LONG).show();
         }
