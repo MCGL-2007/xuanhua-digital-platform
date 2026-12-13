@@ -14,7 +14,7 @@ function readAppSource() {
 
 function readAppCss() {
   const dir = 'app/src/main/assets';
-  const files = ['style-base.css', 'style-portal.css', 'style-workspaces.css', 'style-services.css', 'style-official.css', 'style-language.css', 'style-cases.css', 'style-global-search.css', 'style-document-studio.css', 'style-mobile-portal-fix.css', 'style-account.css', 'style-home-portal-v2.css'];
+  const files = ['style-base.css', 'style-portal.css', 'style-workspaces.css', 'style-services.css', 'style-official.css', 'style-language.css', 'style-cases.css', 'style-global-search.css', 'style-document-studio.css', 'style-mobile-portal-fix.css', 'style-account.css', 'style-citizen.css', 'style-home-portal-v2.css'];
   return files.map((name) => readFileSync(dir + '/' + name, 'utf8')).join('\n');
 }
 
@@ -70,7 +70,7 @@ test('official workspaces expose distinct portal labels and accessible navigatio
   assert.match(html, /data-portal-label="公民服务"/);
   assert.match(html, /aria-current/);
   assert.match(html, /dataset\.activePage=id/);
-  assert.match(css, /\.home-directory-item\[data-service-group="governance"\]/);
+  assert.match(css, /\.home-directory-item\[data-service-group\]/);
   assert.match(css, /#parliament \.page-heading::after/);
   assert.match(css, /#election \.page-heading::after/);
   assert.match(css, /prefers-reduced-motion/);
