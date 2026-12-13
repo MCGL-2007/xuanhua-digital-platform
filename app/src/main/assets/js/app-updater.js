@@ -75,7 +75,8 @@
   }
   stopPolling();setStatus(state.reason||'收到无法识别的下载状态，已停止后台轮询。请重新检查更新。');
  }
- function installAppUpdate(){if(!native())return;try{const message=NativeBridge.installDownloadedApk();setStatus(message||'正在打开 Android 系统安装界面。')}catch(e){setStatus('无法打开系统安装界面：'+(e?.message||'原生安装接口异常'))}}
+ function installAppUpdate(){if(!native())return;try{const result=NativeBridge.installDownloadedApk();if(result!=='INSTALL_REQUESTED')setStatus(result||'无法提交系统安装请求');else setStatus('正在请求 Android 系统安装器…')}catch(e){setStatus('无法提交系统安装请求：'+(e?.message||'原生安装接口异常'))}}
+ window.onNativeApkInstallResult=function(message){const value=String(message||'');setStatus(value||'系统安装请求已处理');if(value.startsWith('无法启动安装：')||value.includes('不存在')||value.includes('无法读取')){const status=el('appUpdateStatus');if(status)status.setAttribute('role','alert')}};
  function handleInstallClick(){const b=el('appInstallUpdate');if(!b)return;if(b.dataset.mode==='install')installAppUpdate();else startAppUpdate()}
  function init(){
   if(!native()){setStatus('请在玄华 Android App 中使用此功能。');return}

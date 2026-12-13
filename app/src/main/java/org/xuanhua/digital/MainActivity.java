@@ -282,11 +282,17 @@ public class MainActivity extends Activity {
                 Intent settings=new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()));
                 startActivity(settings);android.widget.Toast.makeText(this,"请允许玄华安装应用，返回后再次点击安装。",android.widget.Toast.LENGTH_LONG).show();return "请在系统设置中允许玄华安装应用，返回后再次点击安装";
             }
-            File apk=new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),"xuanhua-platform-update.apk");
+            File downloadDir=getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if(downloadDir==null)throw new IOException("无法访问更新包目录");
+            File apk=new File(downloadDir,"xuanhua-platform-update.apk");
+            if(!apk.isFile()||!apk.canRead()||apk.length()<=0)throw new IOException("已校验的安装包不存在或无法读取，请重新下载");
             Uri content=FileProvider.getUriForFile(this,getPackageName()+".provider",apk);
-            Intent install=new Intent(Intent.ACTION_VIEW);install.setDataAndType(content,"application/vnd.android.package-archive");
-            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK);
-            install.setClipData(android.content.ClipData.newUri(getContentResolver(),apk.getName(),content));startActivity(install);return "正在打开系统安装界面";
+            Intent install=new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(content,"application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            install.setClipData(android.content.ClipData.newUri(getContentResolver(),apk.getName(),content));
+            startActivity(install);
+            return "已向 Android 提交安装请求。如果没有出现安装确认界面，请查看系统是否拦截了安装请求。";
         }catch(Exception e){return "无法启动安装："+(e.getMessage()==null?"未知错误":e.getMessage());}
     }
     @Override public void onBackPressed(){

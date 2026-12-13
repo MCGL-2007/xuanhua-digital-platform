@@ -15,7 +15,7 @@ public NativeBridge(MainActivity host) { this.host = host; }
     @JavascriptInterface public String getAppVersion(){return host.getAppVersion();}
     @JavascriptInterface public String startApkUpdate(String url,String sha,String version){try{return host.startApkUpdate(url,sha,version);}catch(Exception e){return "ERROR:"+e.getMessage();}}
     @JavascriptInterface public String getApkUpdateStatus(){return host.getApkUpdateStatus();}
-    @JavascriptInterface public String installDownloadedApk(){final String[] result={"正在打开系统安装界面"};host.runOnUiThread(()->result[0]=host.installDownloadedApk());return result[0];}
+    @JavascriptInterface public String installDownloadedApk(){host.runOnUiThread(()->{String result=host.installDownloadedApk();if(host.webView!=null){String callback="window.onNativeApkInstallResult&&window.onNativeApkInstallResult("+JSONObject.quote(result)+")";host.webView.evaluateJavascript(callback,null);}});return "INSTALL_REQUESTED";}
     @JavascriptInterface public void pickFile(){host.runOnUiThread(()->host.pick(false));}
     @JavascriptInterface public void pickBackup(){host.runOnUiThread(()->host.pick(true));}
     @JavascriptInterface public String listImportedFiles(){return host.getFiles().toString();}
