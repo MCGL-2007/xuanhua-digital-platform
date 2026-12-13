@@ -8,7 +8,9 @@ dependencies {
 }
 
 def ciBuildNumber = (System.getenv("XH_BUILD_NUMBER") ?: "0").toInteger()
-def ciVersionCode = 100000 + ciBuildNumber
+// Keep versionCode above legacy 1.48.x builds (including 416001).
+// Android compares versionCode, not versionName, when deciding whether an update is a downgrade.
+def ciVersionCode = 500000 + ciBuildNumber
 def ciVersionName = "1.49.${ciBuildNumber}"
 
 def signingStoreFile = System.getenv("XUANHUA_KEYSTORE_FILE")
