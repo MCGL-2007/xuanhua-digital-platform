@@ -33,14 +33,14 @@
     </div>
     <div class="home-search-box">
       <span aria-hidden="true">⌕</span>
-      <input id="portalSearch" type="search" placeholder="搜索机构、法规、公告或服务" data-home-search-input="true" aria-label="搜索机构、法规、公告或服务">
+      <label class="sr-only" for="portalSearch" data-i18n="home.search.label">全站搜索</label><input id="portalSearch" type="search" placeholder="搜索机构、法规、公告或服务" data-home-search-input="true" aria-label="搜索机构、法规、公告或服务">
       <button type="button" data-home-search="true">搜索</button>
     </div>
     <div id="portalSearchResults" class="portal-search-results" hidden></div>
   </section>
 
   <section class="home-quick-section" aria-labelledby="homeQuickTitle">
-    <div class="home-section-heading"><div><h3 id="homeQuickTitle">常用服务</h3><p>高频政务入口，点击即可办理或查询</p></div><button type="button" data-home-page="searchCenter">全部服务 ›</button></div>
+    <div class="home-section-heading"><div><h3 id="homeQuickTitle" data-i18n="home.quick.title">常用服务</h3><p>高频政务入口，点击即可办理或查询</p></div><button type="button" data-home-page="searchCenter">全部服务 ›</button></div>
     <div class="home-quick-grid">
       <button type="button" class="home-quick-item" data-home-page="institutions"><span class="home-quick-icon">▥</span><b>机构查询</b><small>机构名录与职责</small></button>
       <button type="button" class="home-quick-item" data-home-page="laws"><span class="home-quick-icon">⚖</span><b>法规查询</b><small>法律制度与全文</small></button>
@@ -63,12 +63,12 @@
   </section>
 
   <section class="home-service-directory">
-    <div class="home-section-heading"><div><h3>全部政务服务</h3><p>按业务领域查找平台功能</p></div></div>
+    <div class="home-section-heading"><div><h3 data-i18n="home.services.title">全部政务服务</h3><p>按业务领域查找平台功能</p></div></div>
     <div class="home-service-tabs" role="group" aria-label="服务类别">
-      <button class="active" type="button" data-home-filter="all" aria-pressed="true">全部</button>
-      <button type="button" data-home-filter="state" aria-pressed="false">国家事务</button>
-      <button type="button" data-home-filter="governance" aria-pressed="false">政务工作</button>
-      <button type="button" data-home-filter="personal" aria-pressed="false">公民服务</button>
+      <button class="active" type="button" data-home-filter="all" data-i18n="home.services.all" aria-pressed="true">全部</button>
+      <button type="button" data-home-filter="state" data-i18n="home.services.state" aria-pressed="false">国家事务</button>
+      <button type="button" data-home-filter="governance" data-i18n="home.services.governance" aria-pressed="false">政务工作</button>
+      <button type="button" data-home-filter="personal" data-i18n="home.services.citizen" aria-pressed="false">公民服务</button>
     </div>
     <div class="home-directory-grid">
       <button class="home-directory-item" data-service-group="state" data-portal-label="国家事务" data-home-page="institutions"><span>▥</span><b>国家机构</b><small>机构体系与职责档案</small></button>
@@ -95,12 +95,12 @@
   </section>
 
   <section class="home-news-panel">
-    <div class="home-section-heading"><div><h3>政务动态</h3><p>已发布公告与最新政务信息</p></div><button type="button" data-home-page="notices">更多公告 ›</button></div>
+    <div class="home-section-heading"><div><h3 data-i18n="home.latest.title">政务动态</h3><p>已发布公告与最新政务信息</p></div><button type="button" data-home-page="notices">更多公告 ›</button></div>
     <div id="homeNoticePreview" class="home-news-list"><p>正在读取已发布公告…</p></div>
   </section>
 
   <section class="home-platform-status">
-    <div class="home-section-heading"><div><h3>平台运行状态</h3><p>公开数据与本机文件分别统计</p></div><button type="button" data-home-refresh="true" id="cloudRefreshButton">刷新数据</button></div>
+    <div class="home-section-heading"><div><h3 data-i18n="home.stats.title">平台运行状态</h3><p>公开数据与本机文件分别统计</p></div><button type="button" data-home-refresh="true" id="cloudRefreshButton">刷新数据</button></div>
     <div class="home-status-grid">
       <div><b id="statNotices">—</b><span>公告</span></div>
       <div><b id="statLaws">—</b><span>法规</span></div>
