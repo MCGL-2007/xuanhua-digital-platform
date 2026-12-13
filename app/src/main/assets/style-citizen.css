@@ -1,0 +1,46 @@
+/* Citizen identity and wallet components retained after removing legacy homepage styling. */
+#citizen .xh-citizen-panel{border-top:3px solid #a47b3d;background:linear-gradient(180deg,#fffdf9,#fff);padding:18px}
+#citizen .xh-citizen-card{position:relative;overflow:hidden;display:block;margin:10px 0 18px;padding:22px 20px;border:1px solid #d7b86d;border-radius:18px;background:linear-gradient(118deg,#7d1b29 0%,#a62c39 62%,#6d1727 100%);color:#fff;box-shadow:0 12px 26px rgba(95,24,34,.16)}
+#citizen .xh-citizen-card:after{content:"玄";position:absolute;right:12px;bottom:-28px;font-size:132px;line-height:1;font-weight:900;color:rgba(255,255,255,.075);pointer-events:none}
+#citizen .xh-citizen-card .citizen-identity{position:relative;z-index:1}
+#citizen .xh-citizen-card .citizen-identity small{color:#f1d995;font-size:9px;letter-spacing:2px}
+#citizen .xh-citizen-card .citizen-identity b{color:#fff;font-size:23px;margin:13px 0 7px}
+#citizen .xh-citizen-card .citizen-identity span{display:inline-block;color:#ffe8b0;font-size:12px;letter-spacing:1.2px}
+#citizen .xh-citizen-card .citizen-identity p{color:#f5d9cf;font-size:11px;margin-top:12px}
+#citizen #citizenApplicationForm{padding:16px;border:1px solid #e8dfd4;border-radius:15px;background:#fffaf4}
+#citizen #citizenApplicationForm h4,#citizen #citizenReviewPanel h4{margin:0 0 13px;color:#812633}
+#citizen #citizenApplicationForm .primary{width:100%;min-height:46px}
+#citizen #myCitizenApplications .panel,#citizen #citizenReviewList .panel{border:1px solid #e9e0d6;border-left:4px solid #b18b53;border-radius:12px;padding:13px;margin:8px 0;background:#fff}
+#citizen #citizenReviewPanel{margin-top:18px;padding-top:15px;border-top:1px dashed #d8c8b5}
+#citizen #citizenReviewPanel textarea{min-height:74px}
+#citizen .xh-wallet-panel{border-top:3px solid #bd943e;background:#fff;padding:18px}
+#citizen .xh-wallet-balance{position:relative;overflow:hidden;padding:23px 22px;border-radius:19px;background:linear-gradient(120deg,#f4dc8b,#d0a33f 72%,#b98525);color:#352400;box-shadow:0 12px 26px rgba(154,115,36,.17)}
+#citizen .xh-wallet-balance:after{content:"XHC";position:absolute;right:12px;bottom:5px;font-size:46px;font-weight:900;letter-spacing:3px;color:rgba(75,48,0,.09)}
+#citizen .xh-wallet-balance small{position:relative;z-index:1;letter-spacing:1px}
+#citizen #walletBalance{position:relative;z-index:1;font-size:38px;font-weight:850;line-height:1.2;margin:10px 0}
+#citizen #walletAccountNumber{display:block;font-size:10px;letter-spacing:1.1px}
+#citizen .xh-wallet-ledger .panel{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin:8px 0;padding:13px;border:1px solid #eee5d6;border-radius:12px;background:#fffdf9}
+#citizen .xh-wallet-ledger .panel small{grid-column:1/-1;color:#8a8175;font-size:10px}
+#citizen #walletTreasuryPanel{margin-top:18px;padding:16px;border:1px solid #e4d4b7;border-radius:14px;background:#fffaf0}
+#citizen #walletTreasuryPanel h4{margin-top:0;color:#76531b}
+#citizen #walletAdminStatus,#citizen #citizenApplicationStatus{min-height:22px;line-height:1.6}
+@media(min-width:560px){#citizen .xh-citizen-panel,#citizen .xh-wallet-panel{padding:22px}#citizen .xh-citizen-card{padding:28px}}
+
+/* Shared application update components. */
+.app-update-panel{margin:14px 16px;border:1px solid #e8dfd5;border-radius:17px;background:#fff}
+.app-update-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.app-update-top small{color:#a07b43;font-size:9px;letter-spacing:1.7px}
+.app-update-top h3{margin:4px 0;color:#64212b}
+.app-update-top p{margin:0;color:#81776c;font-size:11px;line-height:1.5}
+.app-version-pill{flex:0 0 auto;padding:6px 9px;border-radius:20px;background:#f7f0e4;color:#85652f;font-size:10px}
+.app-update-actions{display:flex;gap:9px;margin-top:14px}
+.app-update-progress{margin-top:13px}
+.app-update-progress-track{height:8px;overflow:hidden;border-radius:8px;background:#eee8df}
+.app-update-progress-track span{display:block;width:0;height:100%;border-radius:8px;background:#8d1d28;transition:width .2s}
+.app-update-progress small{display:block;margin-top:6px;color:#766d64}
+.app-update-notes{margin-top:12px;padding:12px;border-radius:12px;background:#faf7f1;color:#62574d;font-size:12px;white-space:pre-line;line-height:1.6}
+@media(max-width:380px){#home .home-welcome h2{font-size:21px}#home .home-service-group .home-grid .home-item{min-height:100px}}
+
+#home .home-welcome .home-identity{display:flex;align-items:center;gap:14px;justify-content:space-between}
+#home .home-welcome .home-identity>div{min-width:0;flex:1}
+#home .home-welcome .home-identity img{width:62px;height:62px;flex:0 0 62px;object-fit:contain;border-radius:13px;background:#fff;padding:4px;box-shadow:0 2px 10px rgba(60,35,18,.08)}
