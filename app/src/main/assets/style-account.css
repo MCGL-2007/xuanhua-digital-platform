@@ -1,0 +1,38 @@
+/* Account and app-update components retained after separating legacy home styles. */
+.app-update-panel{margin:14px 16px;border:1px solid #e8dfd5;border-radius:17px;background:#fff}
+.app-update-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.app-update-top small{color:#a07b43;font-size:9px;letter-spacing:1.7px}
+.app-update-top h3{margin:4px 0;color:#64212b}
+.app-update-top p{margin:0;color:#81776c;font-size:11px;line-height:1.5}
+.app-version-pill{flex:0 0 auto;padding:6px 9px;border-radius:20px;background:#f7f0e4;color:#85652f;font-size:10px}
+.app-update-actions{display:flex;gap:9px;margin-top:14px}
+.app-update-progress{margin-top:13px}
+.app-update-progress-track{height:8px;overflow:hidden;border-radius:8px;background:#eee8df}
+.app-update-progress-track span{display:block;width:0;height:100%;border-radius:8px;background:#8d1d28;transition:width .2s}
+.app-update-progress small{display:block;margin-top:6px;color:#766d64}
+.app-update-notes{margin-top:12px;padding:12px;border-radius:12px;background:#faf7f1;color:#62574d;font-size:12px;white-space:pre-line;line-height:1.6}
+#admin .app-update-panel{box-sizing:border-box;margin:12px 16px 16px;padding:18px 18px 15px;border:1px solid #e5ddd2;border-top:3px solid #8b2430;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(48,35,24,.045)}
+#admin .app-update-top{align-items:center}
+#admin .app-update-top h3{font-size:18px;line-height:1.35;margin:5px 0}
+#admin .app-update-top p{font-size:12px;line-height:1.6;max-width:34em}
+#admin .app-version-pill{padding:7px 11px;font-size:11px;white-space:nowrap}
+#admin .app-update-actions{margin-top:12px}
+#admin .app-update-actions button{min-height:44px;border-radius:11px;font-size:13px}
+#admin .app-update-panel .status{min-height:0;margin:9px 0 0;padding:0;background:transparent;color:#655d55;font-size:12px;line-height:1.55}
+#admin .app-update-notes{margin-top:9px;padding:10px 12px;border:1px solid #eee6dc;border-radius:11px;background:#faf7f1;color:#5e554c;font-size:11px;line-height:1.6}
+#admin .app-update-panel .hint{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f6f2ec;color:#71675d;font-size:11px;line-height:1.6}
+#admin #accountPanel[hidden]{display:none!important}
+#admin #accountWorkspace{display:grid;gap:12px;margin:0 16px 22px}
+#admin #accountWorkspace>.panel{box-sizing:border-box;margin:0;padding:17px 16px;border:1px solid #e6ded4;border-top:2px solid #b18b52;border-radius:15px;background:#fff;box-shadow:0 4px 14px rgba(48,35,24,.035)}
+#admin #accountWorkspace>.panel h3{margin:0 0 12px;color:#54272c;font-size:16px;line-height:1.4}
+#admin #accountWorkspace #accountSummary{padding:12px 13px;border-radius:11px;background:#faf7f1;color:#554d45;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#admin #accountWorkspace #accountSummary>b{display:block;margin-bottom:7px;color:#302a27;font-size:19px}
+#admin #accountWorkspace #accountSummary p{margin:4px 0;color:#6c635a}
+#admin #accountWorkspace #accountSecurityPanel>p{margin:0 0 12px;color:#746b62;font-size:12px;line-height:1.6}
+#admin .page-heading{padding-bottom:17px}
+@media(max-width:380px){
+ #admin .app-update-panel{margin:10px 12px 14px;padding:15px 13px 13px}
+ #admin #accountWorkspace{margin-left:12px;margin-right:12px}
+ #admin .app-update-top{gap:8px}
+ #admin .app-version-pill{font-size:10px;padding:6px 8px}
+}
