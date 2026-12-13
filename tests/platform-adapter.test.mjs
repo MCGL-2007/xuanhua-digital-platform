@@ -35,7 +35,7 @@ test('iOS adapter forwards structured arguments to the Capacitor plugin', async 
   await api.exportBackup('{"format":"xh-backup-v4"}');
   await api.saveCloudFile('record.pdf', 'application/pdf', 'Zm9v');
 
-  assert.deepEqual(calls, [
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     { method: 'pickFile', args: [] },
     { method: 'listImportedFiles', args: [] },
     { method: 'openImportedFile', args: [{ id: 'f1' }] },
