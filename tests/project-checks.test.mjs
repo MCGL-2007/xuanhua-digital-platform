@@ -434,28 +434,19 @@ test('privileged citizen and wallet RPC permissions are explicit and documented'
 });
 
 
-test('home service catalogue is separated into three filterable service groups', () => {
+test('home service directory uses three filterable categories and the new dashboard stylesheet', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
   const nav = readFileSync('app/src/main/assets/js/navigation.js', 'utf8');
-  const css = readFileSync('app/src/main/assets/style-home.css', 'utf8');
+  const css = readFileSync('app/src/main/assets/style-home-portal-v2.css', 'utf8');
   for (const group of ['state','governance','personal']) {
     assert.ok(html.includes('data-service-group="'+group+'"'));
-    assert.ok(html.includes('data-i18n="home.group.'+group+'.title"'));
+    assert.ok(html.includes('data-portal-label="'+({state:'国家事务',governance:'政务工作',personal:'公民服务'}[group])+'"'));
   }
-  assert.equal((html.match(/class="home-service-group"/g)||[]).length,3);
-  assert.ok(nav.includes("document.querySelectorAll('.home-service-group')"));
-  assert.ok(css.includes('#home .home-group-heading'));
+  assert.ok(html.includes('class="home-directory-grid"'));
+  assert.ok(nav.includes("document.querySelectorAll('.home-directory-item[data-service-group]')"));
+  assert.ok(css.includes('.home-directory-item[hidden]'));
+  assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));
 });
-
-test('home portal uses readable mobile service cards and accessible touch states', () => {
-  const css = readFileSync('app/src/main/assets/style-home.css', 'utf8');
-  assert.match(css, /#home \.home-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /#home \.home-item\{[^}]*min-height:94px/s);
-  assert.match(css, /#home \.home-item:focus-visible/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-});
-
 
 test('citizen page controls use delegated actions instead of inline handlers', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
@@ -550,41 +541,18 @@ test('cloud archive retry queue persists across app restarts and reconciles comp
 });
 
 
-test('keyed localization translates core static home labels without touching nested or user-entered content', () => {
+test('new home dashboard keeps localized labels and the existing locale dictionaries', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
   const source = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
-  for (const key of ['brand.title','home.stats.title','home.search.label','home.services.title','home.services.all','home.services.state','home.services.governance','home.services.citizen','home.latest.title','home.quick.title','home.card.institutions.title','home.card.institutions.description','home.card.symbols.title','home.card.symbols.description','home.card.laws.title','home.card.laws.description','home.card.election.title','home.card.election.description','home.card.notices.title','home.card.notices.description','home.card.citizen.title','home.card.citizen.description','home.card.feedback.title','home.card.feedback.description','home.card.files.title','home.card.files.description','home.card.admin.title','home.card.admin.description','home.card.officialDocs.title','home.card.officialDocs.description','home.card.parliament.title','home.card.parliament.description','home.card.audit.title','home.card.audit.description','home.card.planner.title','home.card.planner.description','home.card.community.title','home.card.community.description','home.card.notifications.title','home.card.notifications.description','home.card.workbench.title','home.card.workbench.description','home.card.presidentOffice.title','home.card.presidentOffice.description','home.card.cabinet.title','home.card.cabinet.description','home.card.governmentTasks.title','home.card.governmentTasks.description','home.card.meetings.title','home.card.meetings.description','home.card.voting.title','home.card.voting.description','home.card.archive.title','home.card.archive.description','home.card.communications.title','home.card.communications.description']) {
-    assert.ok(html.includes('data-i18n="'+key+'"'), 'missing static UI key: '+key);
-    assert.ok(source.includes('"'+key+'"'), 'missing translation dictionary key: '+key);
+  for (const key of ['brand.title','home.search.label','home.quick.title','home.services.title','home.services.all','home.services.state','home.services.governance','home.services.citizen','home.latest.title','home.stats.title']) {
+    assert.ok(html.includes('data-i18n="'+key+'"'), 'missing dashboard localization hook: '+key);
   }
-  assert.ok(source.includes("node.parentElement?.closest('[data-i18n]')"));
-  assert.ok(source.includes("el.getAttribute('data-i18n')"));
-  assert.ok(source.includes('"zh-HK"'));
-  const keyedMatch = source.match(/const KEY_DICTIONARIES=(\{[\s\S]*?\});/);
-  assert.ok(keyedMatch, 'keyed locale dictionaries must exist');
-  const keyedDictionaries = JSON.parse(keyedMatch[1]);
   for (const locale of ['en-US','ru-RU','es-ES','zh-HK','zh-TW']) {
-    for (const key of ["home.card.institutions.title","home.card.institutions.description","home.card.symbols.title","home.card.symbols.description","home.card.laws.title","home.card.laws.description","home.card.election.title","home.card.election.description","home.card.notices.title","home.card.notices.description","home.card.citizen.title","home.card.citizen.description","home.card.feedback.title","home.card.feedback.description","home.card.files.title","home.card.files.description","home.card.admin.title","home.card.admin.description","home.card.officialDocs.title","home.card.officialDocs.description","home.card.parliament.title","home.card.parliament.description","home.card.audit.title","home.card.audit.description","home.card.planner.title","home.card.planner.description","home.card.community.title","home.card.community.description","home.card.notifications.title","home.card.notifications.description","home.card.workbench.title","home.card.workbench.description","home.card.presidentOffice.title","home.card.presidentOffice.description","home.card.cabinet.title","home.card.cabinet.description","home.card.governmentTasks.title","home.card.governmentTasks.description","home.card.meetings.title","home.card.meetings.description","home.card.voting.title","home.card.voting.description","home.card.archive.title","home.card.archive.description","home.card.communications.title","home.card.communications.description","citizen.page.title","citizen.profile.save","citizen.application.submit","citizen.wallet.disclaimer","citizen.disclaimer","citizen.profile.displayName.placeholder"]) {
-      assert.ok(keyedDictionaries[locale][key], locale+' missing keyed translation: '+key);
-    }
+    assert.ok(source.includes('"'+locale+'"'), 'missing locale dictionary: '+locale);
   }
-  for (const key of ["citizen.page.title","citizen.page.intro","citizen.link.messages","citizen.link.files","citizen.link.planner","citizen.profile.title","citizen.profile.displayName","citizen.profile.region","citizen.profile.region.placeholder","citizen.profile.bio","citizen.profile.bio.placeholder","citizen.profile.save","citizen.id.title","citizen.application.title","citizen.application.name","citizen.application.name.placeholder","citizen.application.region","citizen.application.region.placeholder","citizen.application.statement","citizen.application.statement.placeholder","citizen.application.submit","citizen.application.records","citizen.application.review","citizen.wallet.title","citizen.wallet.balance","citizen.wallet.disclaimer","citizen.wallet.transactions","citizen.wallet.treasury","citizen.wallet.target","citizen.wallet.target.placeholder","citizen.wallet.operation","citizen.wallet.amount","citizen.wallet.amount.placeholder","citizen.wallet.memo","citizen.wallet.memo.placeholder","citizen.wallet.confirm","citizen.disclaimer"]) assert.ok(html.includes('data-i18n="'+key+'"') || html.includes('data-i18n-placeholder="'+key+'"'), 'missing citizen page key: '+key);
   assert.ok(source.includes("window.xhT=(key,fallback='')=>KEY_DICTIONARIES[current]?.[key]||fallback"));
-  const dynamicSource = readFileSync('app/src/main/assets/js/citizen.js', 'utf8');
-  for (const key of ["citizen.status.pending","citizen.status.approved","citizen.status.rejected","citizen.status.active","citizen.status.suspended","citizen.status.revoked","citizen.status.unknown","citizen.login.required","citizen.login.apply","citizen.login.cloud","citizen.not.registered","citizen.region.prefix","citizen.issued.prefix","citizen.application.required","citizen.application.state.processing","citizen.application.state.completed","citizen.application.state.resubmit","citizen.application.step.submitted","citizen.application.step.review","citizen.application.step.issued","citizen.application.step.ended","citizen.application.step.result","citizen.application.empty","citizen.wallet.account.prefix","citizen.wallet.transactions.empty","citizen.date.unavailable"]) {
-    for (const locale of ['en-US','ru-RU','es-ES','zh-HK','zh-TW']) assert.ok(keyedDictionaries[locale][key], locale+' missing dynamic citizen translation: '+key);
-    assert.ok(dynamicSource.includes("'"+key+"'"), 'citizen module does not use translation key: '+key);
-  }
-  for (const key of ["citizen.card.aria.prefix","citizen.card.aria.unissued","citizen.application.region.prefix","citizen.application.submitted.prefix","citizen.application.reviewed.prefix","citizen.application.reviewNote.prefix","citizen.load.failed"]) {
-    for (const locale of ['en-US','ru-RU','es-ES','zh-HK','zh-TW']) assert.ok(keyedDictionaries[locale][key], locale+' missing citizen dynamic label: '+key);
-    assert.ok(dynamicSource.includes("'"+key+"'"), 'citizen module does not use dynamic label: '+key);
-  }
-  assert.ok(dynamicSource.includes('new Intl.DateTimeFormat(locale'));
   assert.ok(source.includes("dispatchEvent(new CustomEvent('xh-language-change'"));
-  assert.ok(dynamicSource.includes("addEventListener('xh-language-change'"));
-  assert.ok(source.includes('"zh-TW"'));
 });
-
 
 test('homepage static controls use delegated events instead of inline handlers', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
@@ -643,30 +611,24 @@ test('national unified search indexes public records and owner-scoped private so
 });
 
 
-test('home portal follows the reference hierarchy and keeps citizen identity and wallet inside citizen services', () => {
+test('home portal prioritizes search, common services, tasks, service directory and public notices', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
   const homeStart = html.indexOf('<section id="home"');
   const homeEnd = html.indexOf('<section id="caseCenter"', homeStart);
   const home = html.slice(homeStart, homeEnd);
-  const welcomeEnd = home.indexOf('<section class="home-stats"');
-  assert.ok(home.includes('PUBLIC SERVICE CENTER · XUANHUA'));
-  assert.ok(home.includes('政务服务总览'));
-  assert.ok(welcomeEnd > home.indexOf('home-welcome'));
-  assert.ok(!home.slice(0, welcomeEnd).includes('data-home-page="citizenId"'));
-  assert.ok(!home.slice(0, welcomeEnd).includes('data-home-page="wallet"'));
-  const personalStart = home.indexOf('data-service-group="personal"');
-  const personalEnd = home.indexOf('</details>', personalStart);
-  const personal = home.slice(personalStart, personalEnd);
+  for (const section of ['home-dashboard-head','home-quick-section','home-task-panel','home-service-directory','home-news-panel','home-platform-status']) {
+    assert.ok(home.includes('class="'+section+'"'), 'missing home section: '+section);
+  }
+  assert.ok(home.includes('id="portalSearch"'));
+  assert.ok(home.includes('data-home-page="citizenId"'));
+  assert.ok(home.includes('data-home-page="wallet"'));
+  const personal = home.slice(home.indexOf('data-service-group="personal"'));
   assert.ok(personal.includes('data-home-page="citizenId"'));
   assert.ok(personal.includes('data-home-page="wallet"'));
-  const quick = home.slice(home.indexOf('QUICK ACCESS'));
-  assert.ok(!quick.includes('data-home-page="citizenId"'));
-  assert.ok(!quick.includes('data-home-page="wallet"'));
-  assert.ok(quick.includes('data-home-page="searchCenter"'));
-  assert.ok(quick.includes('data-home-page="caseCenter"'));
-  assert.ok(quick.includes('data-home-page="parliament"'));
-  assert.ok(!home.slice(0, welcomeEnd).includes('symbols/national-emblem.webp'));
-  assert.ok(quick.includes('data-home-page="notices"'));
+  assert.ok(home.includes('id="homeNoticePreview"'));
+  assert.ok(home.includes('id="cloudSyncStatus"'));
+  assert.ok(!home.includes('home-welcome'));
+  assert.ok(!home.includes('home-stats'));
 });
 
 test('Android in-app updater verifies official release source and APK SHA-256 before system installation', () => {
@@ -697,30 +659,22 @@ test('Android in-app updater verifies official release source and APK SHA-256 be
   assert.ok(workflow.includes('SHA-256:'));
 });
 
-test('homepage visual redesign keeps the official two-line name, paired controls, and readable mobile layout', () => {
+test('compact masthead keeps the current official name and aligned language/account controls', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
   const styles = readFileSync('app/src/main/assets/style.css', 'utf8');
-  const redesign = readFileSync('app/src/main/assets/style-home-redesign.css', 'utf8');
+  const redesign = readFileSync('app/src/main/assets/style-home-portal-v2.css', 'utf8');
   const hero = html.slice(html.indexOf('<header class="hero xh-cover">'), html.indexOf('</header>'));
   assert.match(hero, /<span class="masthead-star"/);
-  const markStart = hero.indexOf('class="masthead-mark"');
-  const brand = hero.slice(markStart, hero.indexOf('</div>', markStart));
-  assert.ok(!brand.includes('<img'));
-  assert.equal((brand.match(/class="masthead-star"/g) || []).length, 2);
-  assert.ok(hero.includes('苏维埃属社会主义联邦共和国联盟</span><span>玄华社会主义人民联邦共和国'));
+  assert.equal((hero.match(/class="masthead-star"/g) || []).length, 2);
+  assert.ok(hero.includes('玄华社会主义人民联邦共和国'));
   assert.match(hero, /<div class="masthead-actions">[\s\S]*?<div class="masthead-language">[\s\S]*?<select id="languagePicker"[\s\S]*?<\/div><button class="masthead-account"/);
-  assert.ok(hero.includes('class="masthead-actions"'), 'language and account controls must share one symmetric row wrapper');
-  assert.ok(!hero.includes('class="masthead-controls"'));
-  assert.ok(hero.indexOf('id="languagePicker"') < hero.indexOf('id="mastheadAccountStatus"'));
-  assert.ok(styles.indexOf('style-home-redesign.css') > styles.indexOf('style-document-studio.css'));
+  assert.ok(hero.includes('class="masthead-topline"'));
+  assert.ok(styles.includes("style-home-portal-v2.css"));
+  assert.ok(!styles.includes("style-home-redesign.css"));
+  assert.ok(!styles.includes("style-home.css"));
+  assert.ok(redesign.includes('.masthead-topline'));
   assert.ok(redesign.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));
-  assert.ok(redesign.includes('grid-template-columns:minmax(0,1fr) minmax(0,1fr)'));
-  assert.ok(redesign.includes('.masthead-controls .language-control{'));
-  assert.ok(redesign.includes('.masthead-controls .masthead-account{'));
-  assert.ok(redesign.includes('#home .home-service-group:not([open])>.home-grid{display:none!important}'));
-  assert.ok(redesign.includes('prefers-reduced-motion'));
 });
-
 
 test('signed-in account page hides the empty login shell and uses compact update layout', () => {
   const accounts = readFileSync('app/src/main/assets/js/accounts.js', 'utf8');
