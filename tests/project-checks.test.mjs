@@ -14,7 +14,7 @@ function readAppSource() {
 
 function readAppCss() {
   const dir = 'app/src/main/assets';
-  const files = ['style-base.css', 'style-portal.css', 'style-workspaces.css', 'style-services.css', 'style-official.css', 'style-home.css'];
+  const files = ['style-base.css', 'style-portal.css', 'style-workspaces.css', 'style-services.css', 'style-official.css', 'style-language.css', 'style-cases.css', 'style-global-search.css', 'style-document-studio.css', 'style-mobile-portal-fix.css', 'style-account.css', 'style-home-portal-v2.css'];
   return files.map((name) => readFileSync(dir + '/' + name, 'utf8')).join('\n');
 }
 
@@ -70,7 +70,7 @@ test('official workspaces expose distinct portal labels and accessible navigatio
   assert.match(html, /data-portal-label="公民服务"/);
   assert.match(html, /aria-current/);
   assert.match(html, /dataset\.activePage=id/);
-  assert.match(css, /\.home-grid \.home-item\[data-group="governance"\]/);
+  assert.match(css, /\.home-directory-item\[data-service-group="governance"\]/);
   assert.match(css, /#parliament \.page-heading::after/);
   assert.match(css, /#election \.page-heading::after/);
   assert.match(css, /prefers-reduced-motion/);
@@ -720,29 +720,19 @@ test('citizen registry, applications, wallet balance and ledger load independent
 });
 
 
-test('language picker remains visible and service card icon/text columns never overlap', () => {
+test('language picker remains visible and new service directory keeps icon and text columns aligned', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
-  const homeStyles = readFileSync('app/src/main/assets/style-home.css', 'utf8');
-  const redesign = readFileSync('app/src/main/assets/style-home-redesign.css', 'utf8');
+  const styles = readFileSync('app/src/main/assets/style-home-portal-v2.css', 'utf8');
   const i18n = readFileSync('app/src/main/assets/js/i18n.js', 'utf8');
   const hero = html.slice(html.indexOf('<header class="hero xh-cover">'), html.indexOf('</header>'));
   assert.match(hero, /<select id="languagePicker"/);
   assert.ok(i18n.includes("picker.innerHTML=LANGUAGES.map"));
   assert.ok(i18n.includes("picker.addEventListener('change',()=>applyLanguage(picker.value))"));
-  assert.ok(homeStyles.includes('.masthead-brand>.masthead-copy{'));
-  assert.ok(!homeStyles.includes('.masthead-brand>div{grid-area:title;'));
-  assert.ok(redesign.includes('.hero.xh-cover .masthead-brand>.masthead-actions{'));
-  assert.ok(redesign.includes('grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important'));
-  assert.ok(redesign.includes('.hero.xh-cover .masthead-actions .language-control>#languagePicker{'));
-  assert.ok(redesign.includes('.hero.xh-cover .masthead-actions>.masthead-account{'));
-  assert.ok(redesign.includes('visibility:visible!important'));
-  assert.ok(redesign.includes('#home .home-service-group>.home-grid>.home-item{'));
-  assert.ok(redesign.includes('grid-column:1!important'));
-  assert.ok(redesign.includes('grid-column:2!important'));
-  assert.ok(redesign.includes('grid-row:1 / 3!important'));
+  assert.ok(styles.includes('.masthead-topline'));
+  assert.ok(styles.includes('.home-directory-item>span'));
+  assert.ok(styles.includes('.home-directory-item b'));
+  assert.ok(styles.includes('grid-template-columns:28px minmax(0,1fr)'));
 });
-
-
 test('every operational workspace has its own contextual navigation header', () => {
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
   const navigation = readFileSync('app/src/main/assets/js/navigation.js', 'utf8');
@@ -914,15 +904,12 @@ test('platform adapter routes iOS plugin calls, unwraps results, and preserves A
 });
 
 
-test('homepage quick-access labels and chevrons use non-floating flex alignment', () => {
-  const css = readFileSync('app/src/main/assets/style-home-redesign.css', 'utf8');
-  assert.match(css, /#home \.quick-row button\{[^}]*display:flex/s);
-  assert.match(css, /#home \.quick-row button span\{float:none/);
-  assert.match(css, /#home \.quick-row button span:first-child\{flex:1 1 auto/);
-  assert.match(css, /#home \.quick-row button span:last-child\{flex:0 0 auto/);
+test('home task shortcuts use consistent full-width flex rows and accessible touch targets', () => {
+  const css = readFileSync('app/src/main/assets/style-home-portal-v2.css', 'utf8');
+  assert.match(css, /\.home-task-actions button\{display:flex!important/);
+  assert.match(css, /min-height:54px!important/);
+  assert.match(css, /\.home-task-actions button>span:nth-child\(2\)/);
 });
-
-
 test('treasury wallet RPC enforces a per-transaction limit at the database boundary', () => {
   const migration = readFileSync('supabase/migrations/20261212033230_bound_wallet_adjustment_amount.sql', 'utf8');
   assert.match(migration, /p_delta>100000000/);
