@@ -9,18 +9,106 @@
 </head>
 <body>
 <header class="hero xh-cover">
-  <div class="masthead-brand"><div class="masthead-mark" aria-label="玄华"><span class="masthead-star" aria-hidden="true">★</span><b>玄华</b><span class="masthead-star" aria-hidden="true">★</span></div><div class="masthead-copy"><div class="eyebrow">XUANHUA DIGITAL PLATFORM</div><h1><span>苏维埃属社会主义联邦共和国联盟</span><span>玄华社会主义人民联邦共和国</span></h1><p data-i18n="brand.title">玄华数字政务平台</p><div class="masthead-motto">服务公民 · 公开政务 · 依法治理</div></div><div class="masthead-actions"><div class="masthead-language"><label class="language-control" aria-label="Language"><span>文/A</span><select id="languagePicker" aria-label="语言"></select></label></div><button class="masthead-account" onclick="openPage('admin')"><span id="mastheadAccountStatus">账户登录</span><b>›</b></button></div></div>
+  <div class="masthead-brand">
+    <div class="masthead-topline">
+      <div class="masthead-mark" aria-label="玄华"><span class="masthead-star" aria-hidden="true">★</span><b>玄华</b><span class="masthead-star" aria-hidden="true">★</span></div>
+      <div class="masthead-actions">
+        <div class="masthead-language"><label class="language-control" aria-label="Language"><span>文/A</span><select id="languagePicker" aria-label="语言"></select></label></div>
+        <button class="masthead-account" type="button" onclick="openPage('admin')"><span id="mastheadAccountStatus">账户登录</span><b>›</b></button>
+      </div>
+    </div>
+    <div class="masthead-copy">
+      <div class="eyebrow">XUANHUA DIGITAL PLATFORM</div>
+      <h1><span>玄华社会主义人民联邦共和国</span></h1>
+      <p data-i18n="brand.title">玄华数字政务平台</p>
+    </div>
+  </div>
 </header>
 <main><div id="pageContextBar" class="page-context-bar" hidden></div>
   <section id="home" class="page active">
-<section class="home-welcome">
- <div class="home-identity"><div><div class="home-welcome-kicker">PUBLIC SERVICE CENTER · XUANHUA</div><h2>政务服务总览</h2><p>国家事务办理 · 政务信息查询 · 公民日常服务</p></div></div>
- <div class="home-welcome-footer"><span id="homeUser" class="home-user">访客模式 · 请登录或注册</span><button type="button" data-home-page="symbols">国家象征 ›</button></div>
-</section>
-<section class="home-stats"><div class="stats-heading"><b data-i18n="home.stats.title">平台运行概况</b><small>云端数据与本机文件分别统计</small></div><div class="stats-grid"><div><strong id="statNotices">—</strong><span>公告</span></div><div><strong id="statLaws">—</strong><span>法规</span></div><div><strong id="statInstitutions">—</strong><span>机构</span></div><div><strong id="statFiles">—</strong><span>本机文件</span></div></div><div class="cloud-sync-row"><span id="cloudSyncStatus">正在检查云端连接…</span><button id="cloudRefreshButton" data-home-refresh="true">刷新云端数据</button></div></section>
-<section class="portal-search"><label for="portalSearch" data-i18n="home.search.label">全站搜索</label><div class="portal-search-row"><input id="portalSearch" placeholder="搜索机构、公文、公告与服务…" data-home-search-input="true"><button data-home-search="true">搜索</button></div><div id="portalSearchResults" class="portal-search-results"></div></section><section class="section"><div class="section-head"><h2 data-i18n="home.services.title">政务服务</h2><span>PUBLIC SERVICE</span></div><div class="home-service-tabs"><button class="active" data-i18n="home.services.all" data-home-filter="all">全部服务</button><button data-i18n="home.services.state" data-home-filter="state">国家事务</button><button data-i18n="home.services.governance" data-home-filter="governance">政务工作</button><button data-i18n="home.services.citizen" data-home-filter="personal">公民服务</button></div><details class="home-service-group" data-service-group="state"><summary class="home-group-heading"><div><small>STATE AFFAIRS</small><b data-i18n="home.group.state.title">国家事务</b><p data-i18n="home.group.state.subtitle">机构体系、国家象征、法律制度与公共公告</p></div><span class="home-group-count">07</span></summary><div class="home-grid"><button class="home-item" data-group="state" data-portal-label="国家事务" data-home-page="institutions"><span>▦</span><b data-i18n="home.card.institutions.title">国家机构</b><small data-i18n="home.card.institutions.description">机构体系与职责</small></button><button class="home-item" data-group="state" data-portal-label="国家事务" data-home-page="symbols"><span>✦</span><b data-i18n="home.card.symbols.title">国家象征</b><small data-i18n="home.card.symbols.description">国旗、国徽、总统旗与国歌</small></button><button class="home-item" data-group="state" data-portal-label="国家事务" data-home-page="laws"><span>⚖</span><b data-i18n="home.card.laws.title">法律法规</b><small data-i18n="home.card.laws.description">制度文件与全文</small></button><button class="home-item" data-group="state" data-portal-label="国家事务" data-home-page="election"><span>☑</span><b data-i18n="home.card.election.title">选举事务</b><small data-i18n="home.card.election.description">选举制度与选区</small></button><button class="home-item" data-group="state" data-portal-label="国家事务" data-home-page="notices"><span>▤</span><b data-i18n="home.card.notices.title">政务公告</b><small data-i18n="home.card.notices.description">决定、通知与通报</small></button><button class="home-item" data-group="state" data-portal-label="国家事务" data-home-page="officialDocs"><span>▣</span><b data-i18n="home.card.officialDocs.title">国家公文</b><small data-i18n="home.card.officialDocs.description">令、决议与通报</small></button><button class="home-item" data-group="state" data-portal-label="国家事务" data-home-page="archive"><span>▣</span><b data-i18n="home.card.archive.title">国家档案馆</b><small data-i18n="home.card.archive.description">公文法规与历史资料</small></button></div></details><details class="home-service-group" data-service-group="governance"><summary class="home-group-heading"><div><small>GOVERNMENT WORK</small><b data-i18n="home.group.governance.title">政务工作</b><p data-i18n="home.group.governance.subtitle">议会协作、行政运行、会议表决与监督</p></div><span class="home-group-count">09</span></summary><div class="home-grid"><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="parliament"><span>▤</span><b data-i18n="home.card.parliament.title">议会事务</b><small data-i18n="home.card.parliament.description">议案、会议与表决</small></button><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="audit"><span>⌕</span><b data-i18n="home.card.audit.title">操作日志</b><small data-i18n="home.card.audit.description">管理行为审计</small></button><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="workbench"><span>⌘</span><b data-i18n="home.card.workbench.title">综合工作台</b><small data-i18n="home.card.workbench.description">个人待办与政务动态</small></button><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="presidentOffice"><span>✦</span><b data-i18n="home.card.presidentOffice.title">总统工作台</b><small data-i18n="home.card.presidentOffice.description">国家运行总览与督办</small></button><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="cabinet"><span>▤</span><b data-i18n="home.card.cabinet.title">部长会议</b><small data-i18n="home.card.cabinet.description">行政议程与部门协同</small></button><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="governmentTasks"><span>☷</span><b data-i18n="home.card.governmentTasks.title">政务督办</b><small data-i18n="home.card.governmentTasks.description">部门任务与办理反馈</small></button><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="meetings"><span>◷</span><b data-i18n="home.card.meetings.title">会议中心</b><small data-i18n="home.card.meetings.description">会议安排与会议纪要</small></button><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="voting"><span>☑</span><b data-i18n="home.card.voting.title">模拟表决厅</b><small data-i18n="home.card.voting.description">议题投票与结果统计</small></button><button class="home-item" data-group="governance" data-portal-label="政务工作" data-home-page="communications"><span>✉</span><b data-i18n="home.card.communications.title">机构内部通讯</b><small data-i18n="home.card.communications.description">部门工作消息与通知</small></button></div></details><details class="home-service-group" data-service-group="personal"><summary class="home-group-heading"><div><small>CITIZEN SERVICES</small><b data-i18n="home.group.personal.title">公民服务</b><p data-i18n="home.group.personal.subtitle">个人账户、公共参与、档案与日常事务</p></div><span class="home-group-count">10</span></summary><div class="home-grid"><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="citizen"><span>♙</span><b data-i18n="home.card.citizen.title">公民服务</b><small data-i18n="home.card.citizen.description">个人资料与服务</small></button><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="feedback"><span>◎</span><b data-i18n="home.card.feedback.title">监督反馈</b><small data-i18n="home.card.feedback.description">意见与问题反映</small></button><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="files"><span>▧</span><b data-i18n="home.card.files.title">文件中心</b><small data-i18n="home.card.files.description">导入、预览与管理</small></button><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="admin"><span>⚙</span><b data-i18n="home.card.admin.title">人员与内容管理</b><small data-i18n="home.card.admin.description">三级账户与权限</small></button><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="planner"><span>◷</span><b data-i18n="home.card.planner.title">日程备忘</b><small data-i18n="home.card.planner.description">本机保存的工作计划</small></button><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="community"><span>☷</span><b data-i18n="home.card.community.title">公民议事广场</b><small data-i18n="home.card.community.description">发帖、评论与点赞互动</small></button><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="notifications"><span>♢</span><b data-i18n="home.card.notifications.title">消息通知</b><small data-i18n="home.card.notifications.description">公告发布与账户消息</small></button><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="caseCenter"><span>▤</span><b data-i18n="home.card.caseCenter.title">个人事务中心</b><small data-i18n="home.card.caseCenter.description">申请、反馈、议案与消息统一追踪</small></button><button class="home-item" data-group="personal" data-portal-label="公民服务" data-home-page="citizenId"><span>♙</span><b data-i18n="citizen.id.title">玄华公民证与户籍</b><small>身份登记与入籍申请</small></button><button class="home-item home-item-featured" data-group="personal" data-portal-label="公民服务" data-home-page="wallet"><span>¤</span><b data-i18n="citizen.wallet.title">国币钱包</b><small>个人账户与国库账目</small></button></div></details></section>
-<section class="home-announcement"><b data-i18n="home.latest.title">最新国家公告</b><div id="homeNoticePreview"><p>正在读取已发布公告…</p></div></section><section class="home-announcement home-platform-note"><b>平台运行说明</b><p>账户身份与公开政务内容通过玄华云端服务管理；文件中心支持私有云存储与跨设备访问。</p></section>
-<section class="section"><div class="section-head"><h2 data-i18n="home.quick.title">快捷入口</h2><span>QUICK ACCESS</span></div><div class="quick-row"><button data-home-page="caseCenter"><span data-i18n="home.card.caseCenter.title">个人事务中心</span><span>›</span></button><button data-home-page="searchCenter"><span data-i18n="search.page.title">全站检索</span><span>›</span></button><button data-home-page="notices"><span data-i18n="home.card.notices.title">最新国家公告</span><span>›</span></button><button data-home-page="parliament"><span data-i18n="home.card.parliament.title">议会事务</span><span>›</span></button></div></section>
+  <section class="home-dashboard-head">
+    <div class="home-greeting-row">
+      <div><div class="home-eyebrow">PUBLIC SERVICE PORTAL</div><h2>政务服务中心</h2><p>国家事务、政务办理与公民服务统一入口</p></div>
+      <button class="home-profile-shortcut" type="button" data-home-page="admin" aria-label="账户中心"><span>♙</span><small id="homeUser">访客登录</small></button>
+    </div>
+    <div class="home-search-box">
+      <span aria-hidden="true">⌕</span>
+      <input id="portalSearch" type="search" placeholder="搜索机构、法规、公告或服务" data-home-search-input="true" aria-label="搜索机构、法规、公告或服务">
+      <button type="button" data-home-search="true">搜索</button>
+    </div>
+    <div id="portalSearchResults" class="portal-search-results" hidden></div>
+  </section>
+
+  <section class="home-quick-section" aria-labelledby="homeQuickTitle">
+    <div class="home-section-heading"><div><h3 id="homeQuickTitle">常用服务</h3><p>高频政务入口，点击即可办理或查询</p></div><button type="button" data-home-page="searchCenter">全部服务 ›</button></div>
+    <div class="home-quick-grid">
+      <button type="button" class="home-quick-item" data-home-page="institutions"><span class="home-quick-icon">▥</span><b>机构查询</b><small>机构名录与职责</small></button>
+      <button type="button" class="home-quick-item" data-home-page="laws"><span class="home-quick-icon">⚖</span><b>法规查询</b><small>法律制度与全文</small></button>
+      <button type="button" class="home-quick-item" data-home-page="notices"><span class="home-quick-icon">▤</span><b>公告通知</b><small>国家公告与通报</small></button>
+      <button type="button" class="home-quick-item" data-home-page="caseCenter"><span class="home-quick-icon">▣</span><b>个人事务</b><small>申请进度与反馈</small></button>
+      <button type="button" class="home-quick-item" data-home-page="parliament"><span class="home-quick-icon">▦</span><b>议会事务</b><small>议案、会议与表决</small></button>
+      <button type="button" class="home-quick-item" data-home-page="citizen"><span class="home-quick-icon">♙</span><b>公民服务</b><small>身份与个人资料</small></button>
+      <button type="button" class="home-quick-item" data-home-page="meetings"><span class="home-quick-icon">◷</span><b>会议中心</b><small>会议安排与纪要</small></button>
+      <button type="button" class="home-quick-item" data-home-page="notifications"><span class="home-quick-icon">♢</span><b>消息中心</b><small>通知与办理反馈</small></button>
+    </div>
+  </section>
+
+  <section class="home-task-panel">
+    <div class="home-section-heading"><div><h3>我的工作与事务</h3><p>登录后查看个人待办、业务进度和工作安排</p></div><button type="button" data-home-page="workbench">进入工作台 ›</button></div>
+    <div class="home-task-actions">
+      <button type="button" data-home-page="caseCenter"><span>▣</span><span><b>个人事务中心</b><small>申请、反馈、议案统一追踪</small></span><i>›</i></button>
+      <button type="button" data-home-page="planner"><span>◷</span><span><b>日程与待办</b><small>个人计划和会议提醒</small></span><i>›</i></button>
+      <button type="button" data-home-page="feedback"><span>◎</span><span><b>监督与意见反馈</b><small>提交意见并查看办理进度</small></span><i>›</i></button>
+    </div>
+  </section>
+
+  <section class="home-service-directory">
+    <div class="home-section-heading"><div><h3>全部政务服务</h3><p>按业务领域查找平台功能</p></div></div>
+    <div class="home-service-tabs" role="group" aria-label="服务类别">
+      <button class="active" type="button" data-home-filter="all" aria-pressed="true">全部</button>
+      <button type="button" data-home-filter="state" aria-pressed="false">国家事务</button>
+      <button type="button" data-home-filter="governance" aria-pressed="false">政务工作</button>
+      <button type="button" data-home-filter="personal" aria-pressed="false">公民服务</button>
+    </div>
+    <div class="home-directory-grid">
+      <button class="home-directory-item" data-service-group="state" data-home-page="institutions"><span>▥</span><b>国家机构</b><small>机构体系与职责档案</small></button>
+      <button class="home-directory-item" data-service-group="state" data-home-page="symbols"><span>✦</span><b>国家象征</b><small>国旗、国徽与正式标识</small></button>
+      <button class="home-directory-item" data-service-group="state" data-home-page="laws"><span>⚖</span><b>法律法规</b><small>制度文件与法律全文</small></button>
+      <button class="home-directory-item" data-service-group="state" data-home-page="election"><span>☑</span><b>选举事务</b><small>选举制度与选区资料</small></button>
+      <button class="home-directory-item" data-service-group="state" data-home-page="archive"><span>▧</span><b>国家档案馆</b><small>历史资料与正式档案</small></button>
+      <button class="home-directory-item" data-service-group="governance" data-home-page="parliament"><span>▦</span><b>议会事务</b><small>议案审议与会议表决</small></button>
+      <button class="home-directory-item" data-service-group="governance" data-home-page="presidentOffice"><span>✧</span><b>总统工作台</b><small>国家运行与工作督办</small></button>
+      <button class="home-directory-item" data-service-group="governance" data-home-page="cabinet"><span>▤</span><b>部长会议</b><small>行政议程与部门协同</small></button>
+      <button class="home-directory-item" data-service-group="governance" data-home-page="governmentTasks"><span>☷</span><b>政务督办</b><small>部门任务与办理反馈</small></button>
+      <button class="home-directory-item" data-service-group="governance" data-home-page="officialDocs"><span>▣</span><b>国家公文</b><small>命令、决议与通报</small></button>
+      <button class="home-directory-item" data-service-group="governance" data-home-page="voting"><span>☑</span><b>模拟表决厅</b><small>议题投票与结果统计</small></button>
+      <button class="home-directory-item" data-service-group="governance" data-home-page="communications"><span>✉</span><b>机构内部通讯</b><small>部门消息与协作</small></button>
+      <button class="home-directory-item" data-service-group="personal" data-home-page="citizen"><span>♙</span><b>公民服务</b><small>个人资料与服务事项</small></button>
+      <button class="home-directory-item" data-service-group="personal" data-home-page="citizenId"><span>▤</span><b>公民证与户籍</b><small>身份登记与入籍申请</small></button>
+      <button class="home-directory-item" data-service-group="personal" data-home-page="feedback"><span>◎</span><b>监督反馈</b><small>意见提交与问题反映</small></button>
+      <button class="home-directory-item" data-service-group="personal" data-home-page="community"><span>☷</span><b>公民议事广场</b><small>公开讨论与互动</small></button>
+      <button class="home-directory-item" data-service-group="personal" data-home-page="files"><span>▧</span><b>文件中心</b><small>导入、预览与管理</small></button>
+      <button class="home-directory-item" data-service-group="personal" data-home-page="admin"><span>⚙</span><b>人员与内容管理</b><small>账户角色与平台管理</small></button>
+      <button class="home-directory-item" data-service-group="personal" data-home-page="planner"><span>◷</span><b>日程备忘</b><small>工作计划与个人提醒</small></button>
+      <button class="home-directory-item" data-service-group="personal" data-home-page="wallet"><span>¤</span><b>国币钱包</b><small>模拟账户与账目记录</small></button>
+    </div>
+  </section>
+
+  <section class="home-news-panel">
+    <div class="home-section-heading"><div><h3>政务动态</h3><p>已发布公告与最新政务信息</p></div><button type="button" data-home-page="notices">更多公告 ›</button></div>
+    <div id="homeNoticePreview" class="home-news-list"><p>正在读取已发布公告…</p></div>
+  </section>
+
+  <section class="home-platform-status">
+    <div class="home-section-heading"><div><h3>平台运行状态</h3><p>公开数据与本机文件分别统计</p></div><button type="button" data-home-refresh="true" id="cloudRefreshButton">刷新数据</button></div>
+    <div class="home-status-grid">
+      <div><b id="statNotices">—</b><span>公告</span></div>
+      <div><b id="statLaws">—</b><span>法规</span></div>
+      <div><b id="statInstitutions">—</b><span>机构</span></div>
+      <div><b id="statFiles">—</b><span>本机文件</span></div>
+    </div>
+    <p id="cloudSyncStatus" class="home-cloud-status" aria-live="polite">正在检查云端连接…</p>
+  </section>
 </section>
 <section id="caseCenter" class="page">
  <div class="case-center-hero">
