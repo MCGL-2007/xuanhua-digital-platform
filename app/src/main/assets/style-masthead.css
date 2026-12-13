@@ -1,0 +1,81 @@
+/* 玄华官方品牌页眉：独立布局，避免首页业务样式覆盖。 */
+.hero.xh-cover{
+  position:relative!important;isolation:isolate!important;display:block!important;
+  box-sizing:border-box!important;width:100%!important;min-height:0!important;height:auto!important;
+  margin:0!important;padding:calc(30px + env(safe-area-inset-top,0px)) 18px 20px!important;
+  overflow:hidden!important;color:#fff8eb!important;
+  background:
+    radial-gradient(ellipse at 50% 8%,rgba(214,174,105,.20),transparent 48%),
+    linear-gradient(145deg,#7b1b27 0%,#64151f 58%,#4d1019 100%)!important;
+  border:0!important;border-bottom:2px solid #c6a36b!important;
+}
+.hero.xh-cover:before{
+  content:"";position:absolute;z-index:-1;inset:9px 10px 8px;
+  border:1px solid rgba(235,207,158,.48);border-radius:17px;pointer-events:none;
+}
+.hero.xh-cover:after{
+  content:"";position:absolute;z-index:-1;width:210px;height:210px;left:50%;top:-105px;
+  transform:translateX(-50%);border:1px solid rgba(238,205,147,.10);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(238,205,147,.035),0 0 0 48px rgba(238,205,147,.025);
+  pointer-events:none;
+}
+.masthead-brand{
+  position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;gap:9px!important;width:100%!important;max-width:760px!important;margin:0 auto!important;
+}
+.masthead-identity{display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important}
+.masthead-emblem{
+  display:block!important;width:62px!important;height:62px!important;object-fit:contain!important;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.18));border:0!important;background:transparent!important;
+}
+.masthead-mark{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+  margin:0!important;color:#f5dca7!important;line-height:1!important;
+}
+.masthead-mark b{font-size:25px!important;font-weight:850!important;letter-spacing:8px!important;padding-left:8px!important}
+.masthead-mark .masthead-star{font-size:18px!important;color:#f4d28f!important}
+.masthead-copy{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;margin:0!important;text-align:center!important}
+.masthead-copy .eyebrow{margin:0 0 5px!important;color:#e3c48d!important;font-size:9px!important;letter-spacing:2.2px!important}
+.masthead-union-title{margin:0 0 4px!important;color:#f1d8ad!important;font-size:clamp(11px,3.1vw,14px)!important;font-weight:650!important;line-height:1.45!important;letter-spacing:.8px!important;text-align:center!important}
+.masthead-copy h1{margin:0!important;color:#fff8eb!important;font-size:clamp(17px,4.7vw,22px)!important;font-weight:850!important;line-height:1.4!important;letter-spacing:.5px!important;text-align:center!important}
+.masthead-copy h1 span{display:inline!important}
+.masthead-platform-title{margin:4px 0 0!important;color:#ead9bd!important;font-size:12px!important;letter-spacing:1.4px!important}
+.masthead-actions{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:center!important;gap:10px!important;width:min(100%,420px)!important;margin:5px auto 0!important;
+}
+.masthead-language,.masthead-account{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+  margin:0!important;padding:0 10px!important;border:1px solid rgba(244,220,177,.72)!important;
+  border-radius:12px!important;background:#fffaf1!important;color:#78212b!important;
+  box-shadow:0 2px 7px rgba(30,8,12,.12)!important;font-size:12px!important;font-weight:700!important;
+}
+.masthead-language>span{flex:0 0 auto!important;font-size:11px!important;color:#98774a!important}
+.masthead-language select{
+  display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:36px!important;margin:0!important;padding:0 2px!important;border:0!important;outline:0!important;
+  appearance:auto!important;background:transparent!important;color:#70202a!important;
+  font-family:inherit!important;font-size:12px!important;font-weight:650!important;
+}
+.masthead-language>b{flex:0 0 auto!important;font-size:13px!important;color:#8a6a45!important}
+.masthead-account{cursor:pointer!important}
+.masthead-account span{display:block!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;text-align:center!important}
+.masthead-account b{flex:0 0 auto!important;font-size:19px!important;line-height:1!important}
+@media(min-width:600px){
+ .hero.xh-cover{padding:34px 24px 24px!important}
+ .masthead-emblem{width:76px!important;height:76px!important}
+ .masthead-brand{gap:11px!important}
+ .masthead-actions{margin-top:8px!important}
+}
+@media(max-width:380px){
+ .hero.xh-cover{padding:27px 13px 16px!important}
+ .masthead-emblem{width:54px!important;height:54px!important}
+ .masthead-brand{gap:7px!important}
+ .masthead-mark b{font-size:23px!important}
+ .masthead-actions{gap:7px!important}
+ .masthead-language,.masthead-account{height:40px!important;min-height:40px!important;padding:0 7px!important;font-size:11px!important}
+ .masthead-language select{font-size:11px!important}
+ .masthead-union-title{font-size:10px!important}
+ .masthead-copy h1{font-size:16px!important}
+}
