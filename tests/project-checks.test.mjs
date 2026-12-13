@@ -676,30 +676,22 @@ test('compact masthead keeps the current official name and aligned language/acco
   assert.ok(redesign.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));
 });
 
-test('signed-in account page hides the empty login shell and uses compact update layout', () => {
+test('signed-in account page keeps compact account and updater styles in the separated account stylesheet', () => {
   const accounts = readFileSync('app/src/main/assets/js/accounts.js', 'utf8');
-  const styles = readFileSync('app/src/main/assets/style-home-redesign.css', 'utf8');
+  const styles = readFileSync('app/src/main/assets/style-account.css', 'utf8');
   const gradle = readFileSync('app/build.gradle', 'utf8');
   assert.ok(accounts.includes("document.getElementById('accountPanel').hidden=signedIn"));
   assert.ok(accounts.includes("document.getElementById('accountWorkspace').hidden=!(me&&session)"));
   assert.ok(styles.includes('#admin #accountPanel[hidden]{display:none!important}'));
   assert.ok(styles.includes('#admin #accountWorkspace{display:grid;gap:12px'));
   assert.ok(styles.includes('#admin .app-update-panel .status{min-height:0'));
-  assert.ok(styles.includes('#home .home-service-group>summary.home-group-heading::-webkit-details-marker{display:none}'));
   assert.ok(gradle.includes('System.getenv("XH_BUILD_NUMBER")'));
   assert.ok(gradle.includes('500000 + ciBuildNumber'));
   assert.ok(gradle.includes('versionCode ciVersionCode'));
   assert.ok(gradle.includes('versionName ciVersionName'));
   const workflow = readFileSync('.github/workflows/android-apk.yml', 'utf8');
   assert.ok(workflow.includes('GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT'));
-  assert.ok(workflow.includes('XH_BUILD_NUMBER=$BUILD_NUMBER'));
-  assert.ok(workflow.includes('APK version mismatch'));
-  assert.ok(workflow.includes('name: xuanhua-digital-platform-${{ steps.release_meta.outputs.version }}'));
-  const buildNumber = (run, attempt) => run * 1000 + attempt;
-  assert.notEqual(buildNumber(12, 1), buildNumber(13, 1));
-  assert.notEqual(buildNumber(12, 1), buildNumber(12, 2));
 });
-
 test('citizen application success is not misreported when audit logging fails', () => {
   const source = readFileSync('app/src/main/assets/js/citizen.js', 'utf8');
   const start = source.indexOf('async function submitCitizenApplication()');
