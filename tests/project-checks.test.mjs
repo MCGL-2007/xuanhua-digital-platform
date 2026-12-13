@@ -831,7 +831,7 @@ test('README documents the same dynamic APK version scheme as Gradle and CI', ()
 
 test('official permission replacement is atomic and independently reports audit failures', () => {
   const accounts = readFileSync('app/src/main/assets/js/accounts.js', 'utf8');
-  const migration = readFileSync('supabase/migrations/20261212100000_atomic_official_scope_replacement.sql', 'utf8');
+  const migration = readFileSync('supabase/migrations/20261212020725_atomic_official_scope_replacement.sql', 'utf8');
   const start = accounts.indexOf('async function savePersonScopes(id)');
   const end = accounts.indexOf('async function togglePerson(id)', start);
   assert.ok(start >= 0 && end > start);
@@ -978,7 +978,7 @@ test('homepage quick-access labels and chevrons use non-floating flex alignment'
 
 
 test('treasury wallet RPC enforces a per-transaction limit at the database boundary', () => {
-  const migration = readFileSync('supabase/migrations/20261212100000_bound_wallet_adjustment_amount.sql', 'utf8');
+  const migration = readFileSync('supabase/migrations/20261212033230_bound_wallet_adjustment_amount.sql', 'utf8');
   assert.match(migration, /p_delta>100000000/);
   assert.match(migration, /p_delta < -100000000/);
   assert.match(migration, /p_delta is null/);
@@ -1003,7 +1003,7 @@ test('wallet UI does not fabricate an account number or show an unopened wallet 
 
 
 test('official identity applications are separate from naturalization and require server-side review', () => {
-  const migration = readFileSync('supabase/migrations/20261212130000_official_account_application_workflow.sql', 'utf8');
+  const migration = readFileSync('supabase/migrations/20261213005404_official_account_application_workflow.sql', 'utf8');
   const citizen = readFileSync('app/src/main/assets/js/citizen.js', 'utf8');
   const accounts = readFileSync('app/src/main/assets/js/accounts.js', 'utf8');
   const html = readFileSync('app/src/main/assets/index.html', 'utf8');
@@ -1053,7 +1053,7 @@ test('government task center renders scoped task cards and all declared filters'
 });
 
 test('governance task rows and audit history require active official status for assignees', () => {
-  const migration = readFileSync('supabase/migrations/20261212143000_restrict_governance_task_access_to_active_officials.sql', 'utf8');
+  const migration = readFileSync('supabase/migrations/20261213005411_restrict_governance_task_access_to_active_officials.sql', 'utf8');
   assert.match(migration, /create policy governance_tasks_read_scoped[\s\S]*?assigned_to = \(select auth\.uid\(\)\)[\s\S]*?p\.active = true[\s\S]*?p\.role = 'official'/);
   assert.match(migration, /create policy governance_tasks_update_scoped[\s\S]*?with check[\s\S]*?p\.active = true[\s\S]*?p\.role = 'official'/);
   assert.match(migration, /create policy "audit logs scoped read"[\s\S]*?module='governance_tasks'[\s\S]*?task\.assigned_to = \(select auth\.uid\(\)\)[\s\S]*?p\.active = true[\s\S]*?p\.role = 'official'/);
