@@ -212,7 +212,7 @@ jobs:
         run: |
           BUILD_NUMBER=$((GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))
           echo "XH_BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
-          echo "This APK will be version 1.49.$BUILD_NUMBER (versionCode $((100000 + BUILD_NUMBER)))."
+          echo "This APK will be version 1.49.$BUILD_NUMBER (versionCode $((500000 + BUILD_NUMBER)))."
 
       - name: Build signed APK
         run: gradle --no-daemon --stacktrace assembleRelease
@@ -242,7 +242,7 @@ jobs:
           ACTUAL_VERSION="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.* versionName='\\([^']*\\)'.*/\\1/p")"
           ACTUAL_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.* versionCode='\\([^']*\\)'.*/\\1/p")"
           VERSION="1.49.${XH_BUILD_NUMBER}"
-          EXPECTED_CODE="$((100000 + XH_BUILD_NUMBER))"
+          EXPECTED_CODE="$((500000 + XH_BUILD_NUMBER))"
           if [ "$ACTUAL_VERSION" != "$VERSION" ] || [ "$ACTUAL_CODE" != "$EXPECTED_CODE" ]; then
             echo "::error::APK version mismatch: expected $VERSION ($EXPECTED_CODE), found $ACTUAL_VERSION ($ACTUAL_CODE)."
             exit 1
