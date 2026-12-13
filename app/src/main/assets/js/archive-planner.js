@@ -163,4 +163,4 @@ async function deletePlannerItem(id){
 }
 function filterCards(id,q){document.querySelectorAll('#'+id+' .info-card').forEach(e=>e.style.display=e.textContent.toLowerCase().includes(q.toLowerCase())?'':'none')}
 
-const _pages=['home','caseCenter','searchCenter','workbench','institutionWorkspace','citizen','citizenId','wallet','institutions','symbols','laws','election','notices','officialDocs','parliament','audit','feedback','files','admin','planner','community','notifications','presidentOffice','cabinet','governmentTasks','meetings','voting','archive','communications','documentStudio'];
+const _pages=['home','caseCenter','searchCenter','workbench','institutionWorkspace','citizen','citizenId','wallet','institutions','symbols','laws','election','notices','officialDocs','parliament','audit','feedback','files','admin','settings','diagnostics','planner','community','notifications','presidentOffice','cabinet','governmentTasks','meetings','voting','archive','communications','documentStudio'];
