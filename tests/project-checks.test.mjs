@@ -819,7 +819,7 @@ test('README documents the same dynamic APK version scheme as Gradle and CI', ()
   const workflow = readFileSync('.github/workflows/android-apk.yml', 'utf8');
   assert.match(readme, /1\.\d+\.<构建编号>/);
   assert.ok(readme.includes('GITHUB_RUN_NUMBER') && readme.includes('GITHUB_RUN_ATTEMPT'));
-  assert.ok(readme.includes('100000 + 构建编号'));
+  assert.ok(readme.includes('500000 + 构建编号'));
   const readmeVersion = readme.match(/1\.(\d+)\.<构建编号>/);
   const gradleVersion = gradle.match(/ciVersionName = "1\.(\d+)\.\$\{ciBuildNumber\}"/);
   assert.ok(readmeVersion && gradleVersion && readmeVersion[1] === gradleVersion[1], 'README and Gradle must use the same version series');
