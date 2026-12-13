@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.app.DownloadManager;
 import android.os.Environment;
 import android.os.Build;
+import android.util.Log;
+import android.webkit.RenderProcessGoneDetail;
+import android.widget.TextView;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -57,7 +60,47 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url){
                 super.onPageFinished(view,url);
                 pageReady=true;
+                // A successful page load clears the renderer recovery guard.
+                getPreferences(0).edit()
+                    .putInt("xh_renderer_recovery_count", 0)
+                    .putLong("xh_renderer_recovery_time", 0L)
+                    .apply();
                 dispatchPendingAuthUri();
+            }
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail){
+                boolean crashed = detail != null && detail.didCrash();
+                int priority = detail == null ? -1 : detail.rendererPriorityAtExit();
+                Log.e("XuanhuaWebView", "WebView renderer exited; crashed=" + crashed
+                    + ", priority=" + priority);
+                pageReady = false;
+                if (webView != null) {
+                    webView = null;
+                    view.destroy();
+                }
+                long now = System.currentTimeMillis();
+                android.content.SharedPreferences prefs = getPreferences(0);
+                long previous = prefs.getLong("xh_renderer_recovery_time", 0L);
+                int attempts = now - previous > 120000L
+                    ? 0 : prefs.getInt("xh_renderer_recovery_count", 0);
+                attempts++;
+                prefs.edit()
+                    .putLong("xh_renderer_recovery_time", now)
+                    .putInt("xh_renderer_recovery_count", attempts)
+                    .apply();
+                if (attempts == 1 && !isFinishing()) {
+                    android.widget.Toast.makeText(MainActivity.this,
+                        "页面渲染进程意外退出，正在尝试恢复玄华平台。",
+                        android.widget.Toast.LENGTH_LONG).show();
+                    recreate();
+                } else {
+                    TextView message = new TextView(MainActivity.this);
+                    message.setText("玄华页面渲染进程连续异常退出。\n请返回桌面后重新打开应用；诊断记录已写入系统日志。");
+                    message.setTextSize(16);
+                    message.setPadding(40, 60, 40, 40);
+                    message.setGravity(android.view.Gravity.CENTER);
+                    setContentView(message);
+                }
+                return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(@NonNull WebView view, @NonNull WebResourceRequest request){
                 return assetLoader.shouldInterceptRequest(request.getUrl());
