@@ -4,7 +4,6 @@
 @import url('style-workspaces.css');
 @import url('style-services.css');
 @import url('style-official.css');
-@import url('style-home.css');
 @import url('style-language.css');
 
 @import url('style-cases.css');
@@ -12,5 +11,5 @@
 @import url('style-global-search.css');
 
 @import url('style-document-studio.css');
-@import url('style-home-redesign.css');
 @import url('style-mobile-portal-fix.css');
+@import url('style-home-portal-v2.css');
