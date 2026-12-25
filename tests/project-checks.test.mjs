@@ -699,7 +699,7 @@ test('signed-in account page keeps compact account and updater styles in the sep
   assert.ok(styles.includes('#admin #accountWorkspace{display:grid;gap:12px'));
   assert.ok(styles.includes('#admin .app-update-panel .status{min-height:0'));
   assert.ok(gradle.includes('System.getenv("XH_BUILD_NUMBER")'));
-  assert.ok(gradle.includes('500000 + ciBuildNumber'));
+  assert.ok(gradle.includes('1000000 + ciBuildNumber'));
   assert.ok(gradle.includes('versionCode ciVersionCode'));
   assert.ok(gradle.includes('versionName ciVersionName'));
   const workflow = readFileSync('.github/workflows/android-apk.yml', 'utf8');
@@ -770,11 +770,11 @@ test('README documents the same dynamic APK version scheme as Gradle and CI', ()
   const workflow = readFileSync('.github/workflows/android-apk.yml', 'utf8');
   assert.match(readme, /1\.\d+\.<构建编号>/);
   assert.ok(readme.includes('GITHUB_RUN_NUMBER') && readme.includes('GITHUB_RUN_ATTEMPT'));
-  assert.ok(readme.includes('500000 + 构建编号'));
+  assert.ok(readme.includes('1000000 + 构建编号'));
   const readmeVersion = readme.match(/1\.(\d+)\.<构建编号>/);
   const gradleVersion = gradle.match(/ciVersionName = "1\.(\d+)\.\$\{ciBuildNumber\}"/);
   assert.ok(readmeVersion && gradleVersion && readmeVersion[1] === gradleVersion[1], 'README and Gradle must use the same version series');
-  assert.ok(gradle.includes('ciVersionCode = 500000 + ciBuildNumber'));
+  assert.ok(gradle.includes('ciVersionCode = 1000000 + ciBuildNumber'));
   assert.ok(workflow.includes('GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT'));
   assert.ok(workflow.includes('APK version mismatch'));
 });
