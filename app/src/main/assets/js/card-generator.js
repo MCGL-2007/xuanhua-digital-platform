@@ -41,6 +41,38 @@
   }
   return canvas;
  }
+ async function generateRepresentativeCard(record){
+  if(!record||!record.representative_number||!record.full_name||!record.institution||!record.term_start||!record.term_end)throw new Error('代表证资料不完整，不能生成证件');
+  const [flag,emblem]=await Promise.all([loadImage(FLAG),loadImage(EMBLEM)]);
+  const make=(side)=>{
+   const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('当前设备无法创建证件画布');
+   if(side==='front'){
+    ctx.drawImage(flag,0,0,W,H);ctx.fillStyle='rgba(76,5,20,.38)';ctx.fillRect(0,0,W,H);drawGuilloche(ctx);
+    ctx.drawImage(emblem,70,55,105,105);
+    text(ctx,'玄华社会主义人民联邦共和国',205,100,34,'#fff2d0','700');
+    text(ctx,'Федеративная Народная Социалистическая Республика Сюаньхуа',205,140,17,'#ffe4a5');
+    ctx.fillStyle='rgba(255,247,222,.93)';rounded(ctx,65,190,1070,500,20);ctx.fill();
+    text(ctx,'代表证',100,255,38,'#7d1b29','700');text(ctx,'УДОСТОВЕРЕНИЕ ПРЕДСТАВИТЕЛЯ',100,290,20,'#7d1b29','600');
+    ctx.fillStyle='#e6d9c8';rounded(ctx,100,330,220,280,12);ctx.fill();if(record.portrait_url){try{const p=new Image();p.src=record.portrait_url;}catch(_){}}
+    const fields=[['姓名 / Фамилия и имя',record.full_name],['代表证号码 / Номер документа',record.representative_number],['代表机关 / Представительный орган',record.institution],['代表职务 / Должность',record.position||'代表'],['任期 / Срок полномочий',record.term_start+' — '+record.term_end]];
+    let y=365;for(const [label,value] of fields){text(ctx,label,365,y,17,'#765943','600');text(ctx,String(value),365,y+34,23,'#382b24','600');y+=62;}
+    text(ctx,'总统签发 / Выдано Президентом',100,650,18,'#812331','600');
+   }else{
+    ctx.fillStyle='#781b2a';ctx.fillRect(0,0,W,H);ctx.drawImage(flag,0,0,W,H);ctx.fillStyle='rgba(78,5,19,.54)';ctx.fillRect(0,0,W,H);drawGuilloche(ctx);
+    ctx.fillStyle='rgba(255,247,222,.94)';rounded(ctx,45,45,1110,670,22);ctx.fill();
+    ctx.drawImage(flag,45,45,1110,130);ctx.fillStyle='rgba(83,8,22,.4)';ctx.fillRect(45,45,1110,130);
+    text(ctx,'代表资格与签发信息 / ПОЛНОМОЧИЯ И ВЫДАЧА',85,235,25,'#7d1b29','700');
+    text(ctx,'所属代表机关 / Представительный орган',85,305,18,'#765943','600');text(ctx,String(record.institution),85,345,25,'#392b24','600');
+    text(ctx,'任期 / Срок полномочий',85,410,18,'#765943','600');text(ctx,record.term_start+' — '+record.term_end,85,450,24,'#392b24','600');
+    text(ctx,'总统签发 / Выдано Президентом',85,535,20,'#7d1b29','700');
+    text(ctx,'证件状态以玄华云端代表资格登记为准。',85,625,17,'#765943');text(ctx,'Статус определяется реестром представителей Сюаньхуа.',85,660,16,'#765943');
+   }
+   return canvas;
+  };
+  const front=make('front'),back=make('back');
+  for(const [canvas,suffix] of [[front,'front'],[back,'back']]){const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='Xuanhua-Representative-'+record.representative_number+'-'+suffix+'.png';a.click();}
+  return {front,back};
+ }
  async function generateCitizenCard(record){
   if(!record||record.status!=='active'||!record.citizen_number)throw new Error('仅可为已签发且有效的公民登记生成证件图片');
   const front=await render(record,'front'),back=await render(record,'back');
@@ -48,5 +80,5 @@
   download(front,'front');download(back,'back');
   return {front,back};
  }
- global.XHCardRenderer=Object.freeze({generateCitizenCard});
+ global.XHCardRenderer=Object.freeze({generateCitizenCard,generateRepresentativeCard});
 })(window);
