@@ -41,6 +41,17 @@
   }
   return canvas;
  }
+ function exportCardPair(front,back,prefix){
+  const frontName=prefix+'-front.png',backName=prefix+'-back.png';
+  const frontData=front.toDataURL('image/png'),backData=back.toDataURL('image/png');
+  if(global.NativeBridge&&typeof global.NativeBridge.saveGeneratedCardPair==='function'){
+   global.NativeBridge.saveGeneratedCardPair(frontName,frontData.split(',')[1],backName,backData.split(',')[1]);
+   return;
+  }
+  for(const [data,name] of [[frontData,frontName],[backData,backName]]){
+   const a=document.createElement('a');a.href=data;a.download=name;a.click();
+  }
+ }
  async function generateRepresentativeCard(record){
   if(!record||!record.representative_number||!record.full_name||!record.institution||!record.term_start||!record.term_end)throw new Error('代表证资料不完整，不能生成证件');
   if(record.status!=='active')throw new Error('仅可为当前有效的代表资格生成代表证');
@@ -71,14 +82,13 @@
    return canvas;
   };
   const front=make('front'),back=make('back');
-  for(const [canvas,suffix] of [[front,'front'],[back,'back']]){const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='Xuanhua-Representative-'+record.representative_number+'-'+suffix+'.png';a.click();}
+  exportCardPair(front,back,'Xuanhua-Representative-'+record.representative_number);
   return {front,back};
  }
  async function generateCitizenCard(record){
   if(!record||record.status!=='active'||!record.citizen_number)throw new Error('仅可为已签发且有效的公民登记生成证件图片');
   const front=await render(record,'front'),back=await render(record,'back');
-  const download=(canvas,suffix)=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='Xuanhua-Citizen-'+record.citizen_number+'-'+suffix+'.png';a.click();};
-  download(front,'front');download(back,'back');
+  exportCardPair(front,back,'Xuanhua-Citizen-'+record.citizen_number);
   return {front,back};
  }
  global.XHCardRenderer=Object.freeze({generateCitizenCard,generateRepresentativeCard});
