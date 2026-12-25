@@ -23,7 +23,7 @@ create index if not exists representative_applications_pending_idx
  on public.representative_applications(submitted_at) where status='pending';
 
 alter table public.representative_applications enable row level security;
-revoke all on public.representative_applications from anon,public;
+revoke all on public.representative_applications from anon,authenticated,public;
 grant select on public.representative_applications to authenticated;
 drop policy if exists "representative applications own or president read" on public.representative_applications;
 create policy "representative applications own or president read"
@@ -60,7 +60,7 @@ create index if not exists representative_registry_user_idx
 create index if not exists representative_registry_active_idx
  on public.representative_registry(status,term_end);
 alter table public.representative_registry enable row level security;
-revoke all on public.representative_registry from anon,public;
+revoke all on public.representative_registry from anon,authenticated,public;
 grant select on public.representative_registry to authenticated;
 drop policy if exists "representative registry own or president read" on public.representative_registry;
 create policy "representative registry own or president read"
@@ -79,7 +79,7 @@ create table if not exists public.representative_credential_events (
  created_at timestamptz not null default now()
 );
 alter table public.representative_credential_events enable row level security;
-revoke all on public.representative_credential_events from anon,public;
+revoke all on public.representative_credential_events from anon,authenticated,public;
 grant select on public.representative_credential_events to authenticated;
 drop policy if exists "representative events own or president read" on public.representative_credential_events;
 create policy "representative events own or president read"
