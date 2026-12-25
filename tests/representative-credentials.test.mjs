@@ -36,7 +36,7 @@ test('representative image generator parses and exposes both renderers',()=>{
  vm.runInNewContext(source,context);
  assert.equal(typeof context.window.XHCardRenderer.generateCitizenCard,'function');
  assert.equal(typeof context.window.XHCardRenderer.generateRepresentativeCard,'function');
- return context.window.XHCardRenderer.generateRepresentativeCard({status:'expired'}).then(
+ return context.window.XHCardRenderer.generateRepresentativeCard({status:'expired',representative_number:'XH-REP-TEST',full_name:'测试公民',institution:'测试代表机关',term_start:'2026-01-01',term_end:'2026-12-31'}).then(
   ()=>assert.fail('expired representative card must not render'),
   error=>assert.match(error.message,/当前有效/)
  );
