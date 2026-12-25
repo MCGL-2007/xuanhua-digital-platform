@@ -190,6 +190,22 @@
        </div>
        <div><b>我的官方身份申请记录</b><div id="officialAccountApplicationRecords" class="stack">登录后查看申请记录。</div></div>
       </section>
+      <section class="panel xh-representative-panel" id="representativeCredentialPanel">
+       <h3>玄华代表证 / Удостоверение представителя</h3>
+       <p class="hint">代表证须经联邦总统审批后签发；每届任期独立编号，历届档案分别保存。</p>
+       <div id="representativeApplicationForm">
+        <label for="representativeInstitution">所属代表机关 / Представительный орган</label><input id="representativeInstitution" maxlength="160" placeholder="填写国家或地方代表机关全称">
+        <label for="representativePosition">代表职务 / Должность</label><input id="representativePosition" maxlength="100" placeholder="填写代表职务">
+        <label for="representativeTermStart">任期开始 / Начало срока</label><input id="representativeTermStart" type="date">
+        <label for="representativeTermEnd">任期届满 / Окончание срока</label><input id="representativeTermEnd" type="date">
+        <label for="representativeQualificationNote">资格说明 / Сведения о полномочиях</label><textarea id="representativeQualificationNote" maxlength="1200" rows="3" placeholder="填写代表资格依据或选举、任命情况"></textarea>
+        <button class="primary" type="button" id="submitRepresentativeApplication">提交代表资格登记</button>
+        <p id="representativeApplicationStatus" class="status" aria-live="polite"></p>
+       </div>
+       <button type="button" id="refreshRepresentativeCredentials">刷新代表证档案</button>
+       <h4>我的代表证与申请记录</h4><div id="myRepresentativeCredentials" class="stack">登录后查看代表资格。</div>
+       <div id="presidentRepresentativeReview" hidden><h4>总统代表证审批中心</h4><div id="representativePendingApplications" class="stack"></div></div>
+      </section>
       <div id="citizenApplicationForm">
         <h4 data-i18n="citizen.application.title">入籍申请</h4>
         <label data-i18n="citizen.application.name">公民姓名</label><input id="citizenLegalName" maxlength="40" data-i18n-placeholder="citizen.application.name.placeholder" placeholder="填写用于公民证的姓名">
@@ -448,6 +464,7 @@
 <script src="js/navigation.js"></script>
 <script src="js/accounts.js"></script>
 <script src="js/citizen.js"></script>
+<script src="js/representatives.js"></script>
 <script src="js/files.js"></script>
 <script src="js/card-generator.js"></script>
 <script src="js/app-core.js"></script>
