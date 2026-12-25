@@ -78,6 +78,8 @@ async function loadCitizenServices(){
   const account=accountResult.status==='fulfilled'?accountResult.value:null;
   const tx=txResult.status==='fulfilled'?txResult.value:null;
   const c=registry?.[0];
+  const cardImageButton=document.getElementById('generateCitizenCardButton');
+  if(cardImageButton)cardImageButton.hidden=!(c&&c.status==='active');
   if(registryResult.status==='rejected'){
    errors.push('公民登记信息暂不可用');
    document.getElementById('citizenCardName').textContent='登记信息暂不可用';
@@ -267,6 +269,15 @@ async function submitWalletAdjustment(){
 
 /* 公民服务采用事件委托，避免页面结构和业务代码继续耦合内联处理器。 */
 document.addEventListener('click',event=>{
+ const generateCard=event.target.closest?.('#generateCitizenCardButton');
+ if(generateCard){
+  const status=document.getElementById('citizenCardGenerateStatus');
+  if(generateCard.disabled)return;
+  generateCard.disabled=true;if(status)status.textContent='正在读取已签发登记并生成正反面图片…';
+  (async()=>{try{const p=xhProfile();if(!p)throw new Error('请先登录');const rows=await xhApi('/rest/v1/citizen_registry?select=citizen_number,legal_name,region,status,issued_at&user_id=eq.'+encodeURIComponent(p.id)+'&limit=1');const record=rows?.[0];if(!record||record.status!=='active')throw new Error('未找到有效的本人公民证登记');await XHCardRenderer.generateCitizenCard(record);if(status)status.textContent='已生成并下载公民证正面、背面 PNG 图片。';}catch(error){if(status)status.textContent='生成失败：'+error.message;}finally{generateCard.disabled=false;}})();
+  return;
+ }
+
  const pageButton=event.target.closest?.('[data-wallet-page]');
  if(pageButton){
   xhWalletLedgerPage=Math.max(1,xhWalletLedgerPage+(pageButton.dataset.walletPage==='next'?1:-1));
