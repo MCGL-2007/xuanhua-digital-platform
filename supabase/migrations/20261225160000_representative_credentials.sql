@@ -24,7 +24,7 @@ create index if not exists representative_applications_pending_idx
 
 alter table public.representative_applications enable row level security;
 revoke all on public.representative_applications from anon,public;
-grant select,insert on public.representative_applications to authenticated;
+grant select on public.representative_applications to authenticated;
 drop policy if exists "representative applications own or president read" on public.representative_applications;
 create policy "representative applications own or president read"
  on public.representative_applications for select to authenticated
@@ -33,10 +33,8 @@ create policy "representative applications own or president read"
    and p.role='superadmin' and p.active
  ));
 drop policy if exists "representative applications own pending create" on public.representative_applications;
-create policy "representative applications own pending create"
- on public.representative_applications for insert to authenticated
- with check(user_id=(select auth.uid()) and status='pending'
-  and reviewed_by is null and reviewed_at is null);
+-- Applications are submitted only through the validated SECURITY DEFINER RPC.
+-- Direct table INSERT is intentionally unavailable to client roles.
 
 create table if not exists public.representative_registry (
  id uuid primary key default gen_random_uuid(),
