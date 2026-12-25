@@ -1,0 +1,1 @@
+revoke all on sequence public.representative_credential_events_id_seq from anon, authenticated, public;
