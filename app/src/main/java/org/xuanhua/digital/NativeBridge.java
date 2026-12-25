@@ -8,6 +8,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 public final class NativeBridge {
 private final MainActivity host;
@@ -41,6 +43,37 @@ public NativeBridge(MainActivity host) { this.host = host; }
                 host.shareFile(out,mime==null?"application/octet-stream":mime);
                 if(host.webView!=null)host.webView.evaluateJavascript("window.renderFiles&&window.renderFiles()",null);
             }catch(Exception e){android.widget.Toast.makeText(host,"保存云端文件失败："+(e.getMessage()==null?"未知错误":e.getMessage()),android.widget.Toast.LENGTH_LONG).show();}
+        });
+    }
+    @JavascriptInterface public void saveGeneratedCardPair(String frontName,String frontBase64,String backName,String backBase64){
+        host.runOnUiThread(()->{
+            try{
+                if(frontBase64==null||backBase64==null||frontBase64.length()>12*1024*1024||backBase64.length()>12*1024*1024)
+                    throw new IOException("证件图片数据超出安全限制");
+                byte[] front=Base64.decode(frontBase64,Base64.DEFAULT),back=Base64.decode(backBase64,Base64.DEFAULT);
+                if(front.length==0||back.length==0||front.length>8*1024*1024||back.length>8*1024*1024)
+                    throw new IOException("单张证件图片不得超过8MB");
+                if(host.getFiles().length()>=MainActivity.MAX_IMPORTED_FILES)
+                    throw new IOException("本机文件数量已达上限，请先清理旧文件");
+                String frontSafe=(frontName==null?"representative-front.png":frontName).replaceAll("[^a-zA-Z0-9._()\\-\\u4e00-\\u9fa5]","_");
+                String backSafe=(backName==null?"representative-back.png":backName).replaceAll("[^a-zA-Z0-9._()\\-\\u4e00-\\u9fa5]","_");
+                File out=new File(host.importDir,"xuanhua-card-pair-"+UUID.randomUUID().toString()+".zip");
+                try(ZipOutputStream zip=new ZipOutputStream(new FileOutputStream(out))){
+                    zip.putNextEntry(new ZipEntry(frontSafe));zip.write(front);zip.closeEntry();
+                    zip.putNextEntry(new ZipEntry(backSafe));zip.write(back);zip.closeEntry();
+                }
+                if(out.length()>20*1024*1024||out.length()>MainActivity.MAX_IMPORTED_STORAGE_BYTES-host.importedStorageBytes()){
+                    out.delete();throw new IOException("证件图片压缩包超出本机存储限制");
+                }
+                JSONArray arr=host.getFiles();JSONObject item=new JSONObject();
+                item.put("id",UUID.randomUUID().toString());item.put("name",out.getName());
+                item.put("mime","application/zip");item.put("size",out.length());item.put("path",out.getName());arr.put(item);
+                host.getPreferences(0).edit().putString("imports",arr.toString()).apply();
+                host.shareFile(out,"application/zip");
+                if(host.webView!=null)host.webView.evaluateJavascript("window.renderFiles&&window.renderFiles()",null);
+            }catch(Exception e){
+                android.widget.Toast.makeText(host,"导出证件图片失败："+(e.getMessage()==null?"未知错误":e.getMessage()),android.widget.Toast.LENGTH_LONG).show();
+            }
         });
     }
     @JavascriptInterface public void exportBackup(String raw){host.runOnUiThread(()->{try{if(raw==null||raw.length()>20*1024*1024)throw new IOException("备份文件超过20MB安全限制");File f=new File(host.getExternalFilesDir(null),"xuanhua-backup.json");try(FileOutputStream o=new FileOutputStream(f)){o.write(raw.getBytes("UTF-8"));}host.shareFile(f,"application/json");}catch(Exception ignored){}});}
