@@ -184,3 +184,42 @@ revoke all on function private.xh_confirm_representative_term_end(uuid,text) fro
 grant execute on function private.xh_confirm_representative_term_end(uuid,text) to authenticated;
 revoke all on function public.xh_confirm_representative_term_end(uuid,text) from public,anon;
 grant execute on function public.xh_confirm_representative_term_end(uuid,text) to authenticated;
+
+create or replace function private.xh_submit_representative_application(
+ p_institution text,p_position text,p_term_start date,p_term_end date,p_qualification_note text default ''
+) returns jsonb language plpgsql security definer set search_path='' as $$
+declare v_actor uuid:=auth.uid(); v_id uuid;
+begin
+ if v_actor is null or not exists(select 1 from public.profiles p
+  where p.id=v_actor and p.active and p.role in ('citizen','official')) then
+  raise exception '仅正常状态的玄华公民账户可以提交代表资格登记';
+ end if;
+ if not exists(select 1 from public.citizen_registry c
+  where c.user_id=v_actor and c.status='active') then
+  raise exception '须先持有有效公民身份';
+ end if;
+ if length(trim(coalesce(p_institution,''))) not between 2 and 160
+  or length(trim(coalesce(p_position,''))) not between 1 and 100
+  or p_term_start is null or p_term_end is null or p_term_end<p_term_start
+  or length(coalesce(p_qualification_note,''))>1200 then
+  raise exception '代表机关、职务、任期或资格说明不符合要求';
+ end if;
+ insert into public.representative_applications(
+  user_id,institution,position,term_start,term_end,qualification_note
+ ) values(v_actor,trim(p_institution),trim(p_position),p_term_start,p_term_end,
+  trim(coalesce(p_qualification_note,''))) returning id into v_id;
+ insert into public.audit_logs(actor_id,action,module,record_id,detail)
+ values(v_actor,'representative_application.submit','representatives',v_id::text,
+  jsonb_build_object('institution',trim(p_institution),'position',trim(p_position)));
+ return jsonb_build_object('success',true,'application_id',v_id,'status','pending');
+end; $$;
+create or replace function public.xh_submit_representative_application(
+ p_institution text,p_position text,p_term_start date,p_term_end date,p_qualification_note text default ''
+) returns jsonb language sql security invoker set search_path='' as $$
+ select private.xh_submit_representative_application(
+  p_institution,p_position,p_term_start,p_term_end,p_qualification_note)
+$$;
+revoke all on function private.xh_submit_representative_application(text,text,date,date,text) from public,anon;
+grant execute on function private.xh_submit_representative_application(text,text,date,date,text) to authenticated;
+revoke all on function public.xh_submit_representative_application(text,text,date,date,text) from public,anon;
+grant execute on function public.xh_submit_representative_application(text,text,date,date,text) to authenticated;
