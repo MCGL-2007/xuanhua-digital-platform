@@ -253,6 +253,7 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Publish APK and version manifest to public Supabase update storage
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -286,6 +287,7 @@ jobs:
           echo "Published $APK_NAME and latest.json to the public update bucket."
 
       - name: Publish signed APK as the in-app update release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.release_meta.outputs.version }}
