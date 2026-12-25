@@ -81,6 +81,7 @@ create table if not exists public.representative_credential_events (
 alter table public.representative_credential_events enable row level security;
 revoke all on public.representative_credential_events from anon,authenticated,public;
 grant select on public.representative_credential_events to authenticated;
+revoke all on sequence public.representative_credential_events_id_seq from anon,authenticated,public;
 drop policy if exists "representative events own or president read" on public.representative_credential_events;
 create policy "representative events own or president read"
  on public.representative_credential_events for select to authenticated
