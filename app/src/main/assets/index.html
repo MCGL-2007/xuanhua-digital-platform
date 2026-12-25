@@ -178,6 +178,7 @@
  <div class="panel xh-citizen-panel" id="citizenIdPanel">
       <h3 data-i18n="citizen.id.title">玄华公民证与户籍</h3>
       <div id="citizenCard" class="xh-citizen-card"><div class="citizen-identity"><small> XUANHUA CITIZEN ID </small><b id="citizenCardName">尚未入籍</b><span id="citizenCardNumber">提交入籍申请并经审核后领取</span><p id="citizenCardRegion">户籍地区：未登记</p><small id="citizenCardIssuedAt" class="citizen-card-issued">签发日期：—</small></div></div>
+      <div class="xh-card-actions"><button type="button" class="primary" id="generateCitizenCardButton" hidden>生成我的公民证图片 / Сформировать удостоверение</button><p id="citizenCardGenerateStatus" class="status" aria-live="polite"></p></div>
       <section class="panel official-account-application" aria-labelledby="officialAccountApplicationTitle">
        <h4 id="officialAccountApplicationTitle">官方身份申请</h4>
        <p class="hint">公民账户可申请成为玄华官方工作人员。申请获批后登记所属部门；具体业务权限由总管理员另行配置。</p>
@@ -448,6 +449,7 @@
 <script src="js/accounts.js"></script>
 <script src="js/citizen.js"></script>
 <script src="js/files.js"></script>
+<script src="js/card-generator.js"></script>
 <script src="js/app-core.js"></script>
 
 
