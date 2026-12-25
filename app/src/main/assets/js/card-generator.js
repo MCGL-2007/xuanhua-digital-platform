@@ -8,7 +8,7 @@
  function loadImage(src){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('国家标识图样加载失败：'+src));image.src=src;});}
  function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
  function drawGuilloche(ctx){ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#f6d98d';ctx.lineWidth=1;for(let y=0;y<H;y+=22){ctx.beginPath();for(let x=0;x<=W;x+=8){const yy=y+Math.sin((x+y)/34)*7;ctx.lineTo(x,yy)}ctx.stroke()}ctx.restore();}
- function text(ctx,value,x,y,size,color,weight='400'){ctx.fillStyle=color;ctx.font=weight+' '+size+'px "Noto Sans SC", "Arial", sans-serif;ctx.fillText(value,x,y);}
+ function text(ctx,value,x,y,size,color,weight='400'){ctx.fillStyle=color;ctx.font=weight+' '+size+'px "Noto Sans SC", "Arial", sans-serif';ctx.fillText(value,x,y);}
  async function render(record,side){
   const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('当前设备无法创建证件画布');
