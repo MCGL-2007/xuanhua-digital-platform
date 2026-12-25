@@ -18,6 +18,7 @@ test('representative credential database migration enforces presidential approva
  assert.ok(sql.includes('application_id uuid not null unique'));
  assert.ok(sql.includes("where c.user_id=v_app.user_id and c.status='active'"));
  assert.ok(sql.includes('c.legal_name into v_name'));
+ assert.ok(sql.includes('representative_application.review'));
 });
 
 test('representative frontend parses and exposes application service',()=>{
