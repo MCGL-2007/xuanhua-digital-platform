@@ -114,9 +114,11 @@ begin
   raise exception '不予批准时必须填写审批理由';
  end if;
  if p_approve then
-  select p.display_name into v_name from public.profiles p where p.id=v_app.user_id;
-  if coalesce(trim(v_name),'')='' then
-   raise exception '申请人档案缺少姓名，不能签发代表证';
+  -- The legal name on the active citizen register is authoritative for identity documents.
+  select c.legal_name into v_name from public.citizen_registry c
+   where c.user_id=v_app.user_id and c.status='active';
+  if not found or coalesce(trim(v_name),'')='' then
+   raise exception '申请人已无有效公民登记或公民档案缺少法定姓名，不能签发代表证';
   end if;
   v_no:='XH-REP-'||to_char(now(),'YYMM')||'-'||
    lpad(nextval('public.xh_representative_number_seq')::text,6,'0');
