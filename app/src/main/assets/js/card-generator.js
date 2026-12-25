@@ -42,7 +42,8 @@
   return canvas;
  }
  async function generateRepresentativeCard(record){
-  if(!record||!record.representative_number||!record.full_name||!record.institution||!record.term_start||!record.term_end)throw new Error('代表证资料不完整，不能生成证件');
+  if(!record||record.status!=='active')throw new Error('仅可为当前有效的代表资格生成代表证');
+  if(!record.representative_number||!record.full_name||!record.institution||!record.term_start||!record.term_end)throw new Error('代表证资料不完整，不能生成证件');
   const [flag,emblem]=await Promise.all([loadImage(FLAG),loadImage(EMBLEM)]);
   const make=(side)=>{
    const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('当前设备无法创建证件画布');
