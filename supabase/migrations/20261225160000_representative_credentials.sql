@@ -140,6 +140,11 @@ begin
    reviewed_by=v_actor,reviewed_at=now(),
    review_note=left(trim(coalesce(p_note,'')),1200)
   where id=p_application_id;
+ insert into public.audit_logs(actor_id,action,module,record_id,detail)
+ values(v_actor,'representative_application.review','representatives',p_application_id::text,
+  jsonb_build_object('decision',case when p_approve then 'approved' else 'rejected' end,
+   'representative_id',v_id,'representative_number',v_no,
+   'note',left(trim(coalesce(p_note,'')),1200)));
  return jsonb_build_object('success',true,
   'status',case when p_approve then 'approved' else 'rejected' end,
   'representative_id',v_id,'representative_number',v_no);
