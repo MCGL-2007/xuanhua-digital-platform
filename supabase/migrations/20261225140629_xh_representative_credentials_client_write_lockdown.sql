@@ -1,0 +1,3 @@
+revoke all on table public.representative_applications, public.representative_registry, public.representative_credential_events from anon, authenticated, public;
+grant select on table public.representative_applications, public.representative_registry, public.representative_credential_events to authenticated;
+revoke all on sequence public.xh_representative_number_seq from anon, authenticated, public;
