@@ -16,6 +16,8 @@ test('representative credential database migration enforces presidential approva
  ])assert.ok(sql.includes(fragment),'missing migration rule: '+fragment);
  assert.ok(sql.includes('representative_number text not null unique'));
  assert.ok(sql.includes('application_id uuid not null unique'));
+ assert.ok(sql.includes("where c.user_id=v_app.user_id and c.status='active'"));
+ assert.ok(sql.includes('c.legal_name into v_name'));
 });
 
 test('representative frontend parses and exposes application service',()=>{
@@ -33,4 +35,8 @@ test('representative image generator parses and exposes both renderers',()=>{
  vm.runInNewContext(source,context);
  assert.equal(typeof context.window.XHCardRenderer.generateCitizenCard,'function');
  assert.equal(typeof context.window.XHCardRenderer.generateRepresentativeCard,'function');
+ return context.window.XHCardRenderer.generateRepresentativeCard({status:'expired'}).then(
+  ()=>assert.fail('expired representative card must not render'),
+  error=>assert.match(error.message,/当前有效/)
+ );
 });
