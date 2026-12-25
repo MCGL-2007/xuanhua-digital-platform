@@ -7,7 +7,7 @@ const root=new URL('../',import.meta.url);
 const read=path=>fs.readFileSync(new URL(path,root),'utf8');
 
 test('representative credential database migration enforces presidential approval and lifecycle',()=>{
- const sql=read('supabase/migrations/20261225160000_representative_credentials.sql');
+ const sql=read('supabase/migrations/20261225140600_xh_representative_credentials.sql');
  for(const fragment of [
   'representative_applications','representative_registry','representative_credential_events',
   'xh_submit_representative_application','xh_review_representative_application',
@@ -19,6 +19,11 @@ test('representative credential database migration enforces presidential approva
  assert.ok(sql.includes("where c.user_id=v_app.user_id and c.status='active'"));
  assert.ok(sql.includes('c.legal_name into v_name'));
  assert.ok(sql.includes('representative_application.review'));
+ const lockdown=read('supabase/migrations/20261225140629_xh_representative_credentials_client_write_lockdown.sql');
+ assert.ok(lockdown.includes('from anon, authenticated, public'));
+ assert.ok(lockdown.includes('grant select on table'));
+ const sequenceLock=read('supabase/migrations/20261225140704_xh_representative_event_sequence_lockdown.sql');
+ assert.ok(sequenceLock.includes('representative_credential_events_id_seq'));
 });
 
 test('representative frontend parses and exposes application service',()=>{
